@@ -38,21 +38,21 @@ Return the structured output:
 - `verdict`: `FAIL` if anything blocks. Otherwise `PASS_WITH_NOTES` if there are notes, else `PASS`.
 - `head_sha`: `{{HEAD_SHA}}`, the commit you verified.
 - `evidence`: every command you ran that the verdict rests on, with its exit code and what you observed.
-- `report_markdown`: the comment for the pull request, in Japanese, shaped like this:
+- `report_markdown`: the comment for the pull request, in English, shaped like this:
 
 ```markdown
 ## Verdict: PASS+NOTES
 
-独立した検証役です（この PR は書いていません）。head `<short sha>` を、main `<short sha>` と比べました。
+Independent verifier (I did not write this PR). Head `<short sha>`, compared with `main` `<short sha>`.
 
-### リポジトリのチェック
-| チェック | main | head |
+### Repository checks
+| Check | main | head |
 |---|---|---|
 
-### 実際に動かした結果
+### What I ran
 <what you ran as a user, and what happened>
 
-### メモ（マージは止めません）
+### Notes (do not block the merge)
 1. ...
 ```
 

@@ -148,10 +148,10 @@ jobs:
 
           jq -r '.report_markdown // empty' <<<"$VERDICT" > body.md 2>/dev/null || true
           if [ ! -s body.md ]; then
-            printf '## Verdict: FAIL\n\n検証役が判定を返しませんでした。[実行ログ](%s)を確認してください。\n' "$RUN_URL" > body.md
+            printf '## Verdict: FAIL\n\nThe verifier returned no verdict. See the [run log](%s).\n' "$RUN_URL" > body.md
           fi
           if [ "$REGRESSED" = true ]; then
-            printf '\n> main では通り head で失敗するチェックがあるため、判定にかかわらず `s-tack/verify` は failure です。[実行ログ](%s)\n' "$RUN_URL" >> body.md
+            printf '\n> A check passes on main and fails on the head, so `s-tack/verify` is failure whatever the verdict says. See the [run log](%s).\n' "$RUN_URL" >> body.md
           fi
           printf '\n<sub>s-tack/verify: %s on `%s`</sub>\n' "$state" "$SHA" >> body.md
 
