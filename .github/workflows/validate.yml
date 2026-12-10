@@ -1,0 +1,38 @@
+name: Validate
+
+# Fast feedback on a pull request's own copy of the checks. Not a required check: a pull request can edit this file.
+# The required check is s-tack/verify from agent-verify.yml, which runs main's copy.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+      - name: Run the repository checks
+        run: |
+          status=0
+          bash .github/scripts/repo-checks.sh . > table.md || status=$?
+          { echo "| Check | Result |"; echo "|---|---|"; cat table.md; } >> "$GITHUB_STEP_SUMMARY"
+          cat table.md
+          exit $status

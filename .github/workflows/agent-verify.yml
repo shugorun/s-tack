@@ -1,0 +1,160 @@
+name: Agent verify
+
+# Sets the s-tack/verify commit status on a pull request's head, the check main's ruleset requires.
+# An independent Claude verifier, which did not write the pull request, runs the change and returns a verdict.
+# A plain shell step, not the model, turns that verdict into the status and the pull request comment.
+#
+# pull_request_target runs this file and the scripts under .github/ from main, so a pull request cannot
+# rewrite its own verifier. It runs only for open, ready pull requests from branches in this repository.
+# A fork's pull request gets no status and stays unmergeable. See docs/proposals/agent-verified-merge.md.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: agent-verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      main_sha: ${{ steps.run.outputs.main_sha }}
+      regressed: ${{ steps.run.outputs.regressed }}
+      base_table: ${{ steps.run.outputs.base_table }}
+      head_table: ${{ steps.run.outputs.head_table }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+      - name: Run main's checks on main and on the head
+        id: run
+        run: |
+          bash base/.github/scripts/repo-checks.sh base > base.md || true
+          bash base/.github/scripts/repo-checks.sh head > head.md || true
+          # A check that fails on the head and did not fail on main blocks, whatever the verifier says.
+          regressed=$(paste -d '\t' base.md head.md | awk -F '\t' '
+            { split($1, b, "|"); split($2, h, "|"); if (h[3] ~ /FAIL/ && b[3] !~ /FAIL/) r = 1 }
+            END { print (r ? "true" : "false") }')
+          {
+            echo "main_sha=$(git -C base rev-parse HEAD)"
+            echo "regressed=$regressed"
+            echo "base_table<<EOF_BASE_TABLE"; echo "| Check | Result |"; echo "|---|---|"; cat base.md; echo "EOF_BASE_TABLE"
+            echo "head_table<<EOF_HEAD_TABLE"; echo "| Check | Result |"; echo "|---|---|"; cat head.md; echo "EOF_HEAD_TABLE"
+          } >> "$GITHUB_OUTPUT"
+          { echo "### main"; cat base.md; echo; echo "### head"; cat head.md; echo; echo "regressed: $regressed"; } >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: verify
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      verdict: ${{ steps.claude.outputs.structured_output }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.checks.outputs.main_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - name: Fill the verifier prompt
+        id: prep
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MAIN_SHA: ${{ needs.checks.outputs.main_sha }}
+          CHECKS_BASE: ${{ needs.checks.outputs.base_table }}
+          CHECKS_HEAD: ${{ needs.checks.outputs.head_table }}
+        run: node .github/agent-verify/render-prompt.mjs >> "$GITHUB_OUTPUT"
+      - name: Verify
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.prep.outputs.prompt }}
+          claude_args: |
+            --model opus
+            --effort high
+            --max-turns 120
+            --allowedTools Bash,Read,Write,Edit,Glob,Grep,Agent
+            --json-schema '${{ steps.prep.outputs.schema }}'
+
+  report:
+    needs: [checks, verify]
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+      pull-requests: write
+    steps:
+      - name: Post the verdict and set s-tack/verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERDICT: ${{ needs.verify.outputs.verdict || '{}' }}
+          REGRESSED: ${{ needs.checks.outputs.regressed }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          verdict=$(jq -r '.verdict // "NONE"' <<<"$VERDICT" 2>/dev/null || echo NONE)
+          verified=$(jq -r '.head_sha // ""' <<<"$VERDICT" 2>/dev/null || true)
+          state=failure
+          description="verdict: $verdict"
+          if [ "$REGRESSED" = true ]; then
+            description="a check fails on the head and passes on main"
+          elif [ "$verified" != "$SHA" ]; then
+            description="no verdict for this head (verdict: $verdict)"
+          elif [ "$verdict" = PASS ] || [ "$verdict" = PASS_WITH_NOTES ]; then
+            state=success
+          fi
+
+          jq -r '.report_markdown // empty' <<<"$VERDICT" > body.md 2>/dev/null || true
+          if [ ! -s body.md ]; then
+            printf '## Verdict: FAIL\n\n検証役が判定を返しませんでした。[実行ログ](%s)を確認してください。\n' "$RUN_URL" > body.md
+          fi
+          if [ "$REGRESSED" = true ]; then
+            printf '\n> main では通り head で失敗するチェックがあるため、判定にかかわらず `s-tack/verify` は failure です。[実行ログ](%s)\n' "$RUN_URL" >> body.md
+          fi
+          printf '\n<sub>s-tack/verify: %s on `%s`</sub>\n' "$state" "$SHA" >> body.md
+
+          gh pr comment "$PR" --repo "$REPO" --body-file body.md
+          gh api --method POST "repos/$REPO/statuses/$SHA" \
+            -f state="$state" -f context=s-tack/verify -f description="$description" -f target_url="$RUN_URL"
