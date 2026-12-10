@@ -147,7 +147,7 @@ Babysit watches the PR, with a bundled watcher on GitHub or the Origin CLI when 
 /poteto-mode check on pr 123. anything outstanding?
 ```
 
-Babysit stops at merge-ready. It never merges, even with everything green, because merging is a different decision.
+Babysit merges the PR as soon as everything is green, so you do not need a separate step to land it.
 
 ## Land the stack with Shipping
 
