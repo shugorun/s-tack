@@ -155,7 +155,7 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN --env verify -R shugorun/s-tack
 - **Whether the verdict is right:** The verdict is a model's judgment and cannot prove correctness. There are two mitigations: the deterministic checks come from main's scripts, and `evidence` is required.
 - **Running the pull request's code:** GitHub warns against running a pull request's code under `pull_request_target`. There are four mitigations:
   - Only pull requests from the same repository.
-  - Only `agent-verify.yml` can use `pull_request_target`. The Actions policy in section 4.1 allows the event for that one file.
+  - Only `agent-verify.yml` can use `pull_request_target`. The Actions policy in section 4.1 allows the event for that one file. A pull request cannot add its own `pull_request_target` workflow anyway, because the event runs the workflow files from the base branch. So the policy guards against a later workflow that is merged into main.
   - The job with secrets (`verify`) is separate from the job with deterministic checks (`checks`).
   - The token lives in an Environment.
 
