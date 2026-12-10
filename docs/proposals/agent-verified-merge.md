@@ -1,6 +1,6 @@
 # Proposal: merge only on an independent verifier's verdict
 
-Status: stages 1 and 2 merged in #1 on 2026-12-10. The Environment `verify` and its token are set up, and stage 2 is being tested. Written 2026-12-10.
+Status: stages 1 and 2 merged in #1 on 2026-12-10. The Environment `verify`, its token, and the Actions policy for `pull_request_target` are set up, and stage 2 is being tested. Written 2026-12-10.
 
 ## 1. Summary
 
@@ -53,6 +53,7 @@ Upstream's shipping step 4 says to arm auto-merge only on a pull request whose v
 - `delete_branch_on_merge: true`
 - Create the Environment `verify` and limit its deployment branch to `main`.
 - Store the secret `CLAUDE_CODE_OAUTH_TOKEN` in it. **The owner creates and stores the token** (section 7).
+- Create an Actions policy (Settings > Actions > Policies) that allows `pull_request_target` for `.github/workflows/agent-verify.yml` only. Since 2026-12-02, GitHub blocks `pull_request_target` on public repositories unless a policy allows it. Without the policy, every `agent-verify` run ends in `startup_failure` and never sets the status.
 
 ### 4.2 `agent-verify.yml` (the workflow that sets the required check)
 - The trigger is `pull_request_target`. With `pull_request`, a pull request could rewrite the workflow and pass itself.
@@ -152,8 +153,9 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN --env verify -R shugorun/s-tack
 
 - **What is enforced:** This is a guardrail that enforces "no merge without a verdict". Agents act as the owner's admin account, so they can technically change the ruleset or fake the status from a workflow on another branch. A full boundary needs a GitHub App or a machine user for agents only, which is out of scope here. Upstream has no enforcement at all, so this is still stronger.
 - **Whether the verdict is right:** The verdict is a model's judgment and cannot prove correctness. There are two mitigations: the deterministic checks come from main's scripts, and `evidence` is required.
-- **Running the pull request's code:** GitHub warns against running a pull request's code under `pull_request_target`. There are three mitigations:
+- **Running the pull request's code:** GitHub warns against running a pull request's code under `pull_request_target`. There are four mitigations:
   - Only pull requests from the same repository.
+  - Only `agent-verify.yml` can use `pull_request_target`. The Actions policy in section 4.1 allows the event for that one file.
   - The job with secrets (`verify`) is separate from the job with deterministic checks (`checks`).
   - The token lives in an Environment.
 
@@ -163,7 +165,7 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN --env verify -R shugorun/s-tack
 ## 10. Rollout stages and how to check them
 
 1. A pull request that adds `validate.yml` and `repo-checks.sh` (no ruleset). See whether the deterministic checks pass on Actions. Result: they pass. The statechart tests pass on Linux: 403 pass and 88 are skipped, because they need TLC (`TLA2TOOLS`) or Lean (`LEAN_SYSROOT`), which the runner does not have.
-2. A pull request that adds `agent-verify.yml`. After the token is stored, use test pull requests to confirm:
+2. A pull request that adds `agent-verify.yml`. The first runs ended in `startup_failure` until the Actions policy in section 4.1 existed. After the token and the policy are in place, use test pull requests to confirm:
    - A deliberately broken pull request gets FAIL.
    - A correct pull request gets PASS, with a verdict comment in the #715 shape.
    - A push after a PASS clears the status and starts a new verification.
