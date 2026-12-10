@@ -1,6 +1,6 @@
 # Proposal: merge only on an independent verifier's verdict
 
-Status: stages 1 and 2 merged in #1 on 2026-12-10. The Environment `verify`, its token, and the Actions policy for `pull_request_target` are set up, and stage 2 is being tested. Written 2026-12-10.
+Status: stages 1 and 2 merged in #1 and tested on 2026-12-10. The Environment `verify`, its token, and the Actions policy for `pull_request_target` are set up. Stage 3, the ruleset and auto-merge, is next. Written 2026-12-10.
 
 ## 1. Summary
 
@@ -53,7 +53,7 @@ Upstream's shipping step 4 says to arm auto-merge only on a pull request whose v
 - `delete_branch_on_merge: true`
 - Create the Environment `verify` and limit its deployment branch to `main`.
 - Store the secret `CLAUDE_CODE_OAUTH_TOKEN` in it. **The owner creates and stores the token** (section 7).
-- Create an Actions policy (Settings > Actions > Policies) that allows `pull_request_target` for `.github/workflows/agent-verify.yml` only. Since 2026-12-02, GitHub blocks `pull_request_target` on public repositories unless a policy allows it. Without the policy, every `agent-verify` run ends in `startup_failure` and never sets the status.
+- Create an Actions policy that allows `pull_request_target` for `.github/workflows/agent-verify.yml` only, with `POST /repos/{owner}/{repo}/actions/policies`: `enforcement` is `active`, the condition `workflow_path.include` is `[".github/workflows/agent-verify.yml"]`, and the rule `restrict_action_events` has `allowed_events: ["pull_request_target"]`. The policy also shows in Settings > Actions > Policies. Since 2026-12-02, GitHub blocks `pull_request_target` on public repositories unless a policy allows it. Without the policy, every `agent-verify` run ends in `startup_failure` and never sets the status.
 
 ### 4.2 `agent-verify.yml` (the workflow that sets the required check)
 - The trigger is `pull_request_target`. With `pull_request`, a pull request could rewrite the workflow and pass itself.
@@ -169,14 +169,18 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN --env verify -R shugorun/s-tack
    - A deliberately broken pull request gets FAIL.
    - A correct pull request gets PASS, with a verdict comment in the #715 shape.
    - A push after a PASS clears the status and starts a new verification.
+
+   Result (2026-12-10): all three hold.
+   - #3 changed a guide line so that it contradicts the Babysit playbook. Every deterministic check passed, and the verifier returned FAIL and quoted the lines the change contradicts.
+   - #2 got PASS_WITH_NOTES.
+   - After a push to #2, the new head had no `s-tack/verify` status until the new run set it.
+   - Each run took 7 to 9 minutes.
 3. Turn on the ruleset and auto-merge. This changes repository settings, so ask the owner again at that point. Use test pull requests to confirm:
    - A FAIL does not merge.
    - A PASS auto-merges.
 4. A pull request that updates `docs/harness/claude-code.md` and the Shipping and Autopilot-full mapping. Verify and merge this pull request with the new flow.
 
-Points not yet confirmed:
-- Whether a `pull_request_target` run matches the Environment's "main only" rule.
-- Whether the action works when `github_token` is the `GITHUB_TOKEN`.
-- Whether a nested `claude -p --plugin-dir` can authenticate inside Actions.
-
-The stage 2 tests will confirm all three.
+What the stage 2 tests answered:
+- A `pull_request_target` run matches the Environment's "main only" rule. The `verify` job ran in all three tests.
+- The action works when `github_token` is the `GITHUB_TOKEN`.
+- A nested `claude -p` cannot log in. claude-code-action scrubs Anthropic, cloud, and GitHub Actions secrets from the environment of the subprocesses that Claude starts (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`), so the nested run reports "Not logged in". Setting `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 0` turns this off. Then the pull request's code can read the token, and anything it prints can reach the public run logs or comments. This is not decided yet. Until then, the verifier reads the change and runs its scripts and tests, but does not run a changed skill as a user.
