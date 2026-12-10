@@ -1,6 +1,6 @@
 # Proposal: merge only on an independent verifier's verdict
 
-Status: stages 1 and 2 in progress. The workflow does not run until it is on main. Written 2026-12-10.
+Status: stages 1 and 2 merged in #1 on 2026-12-10. The Environment `verify` and its token are set up, and stage 2 is being tested. Written 2026-12-10.
 
 ## 1. Summary
 
@@ -162,7 +162,7 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN --env verify -R shugorun/s-tack
 
 ## 10. Rollout stages and how to check them
 
-1. A pull request that adds `validate.yml` and `repo-checks.sh` (no ruleset). See whether the deterministic checks pass on Actions. The statechart tests may depend on Java and other tools, which is not yet confirmed.
+1. A pull request that adds `validate.yml` and `repo-checks.sh` (no ruleset). See whether the deterministic checks pass on Actions. Result: they pass. The statechart tests pass on Linux: 403 pass and 88 are skipped, because they need TLC (`TLA2TOOLS`) or Lean (`LEAN_SYSROOT`), which the runner does not have.
 2. A pull request that adds `agent-verify.yml`. After the token is stored, use test pull requests to confirm:
    - A deliberately broken pull request gets FAIL.
    - A correct pull request gets PASS, with a verdict comment in the #715 shape.
