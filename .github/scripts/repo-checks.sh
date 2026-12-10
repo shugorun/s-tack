@@ -32,9 +32,15 @@ check "claude plugin validate" .claude-plugin/plugin.json \
   claude plugin validate .
 check "docs: links, skill index, manifests" skills/poteto-help/SKILL.md \
   node "$here/check-docs.mjs" .
+# Windows checkouts drop the executable bit on commit, and the scripts that skills and tests run directly then
+# fail on macOS and Linux with EACCES, so every tracked file that starts with #! must be executable.
+check "executable bits on #! files" .git \
+  bash -c 'git ls-files -s | while read -r mode _ _ file; do
+    [ "$mode" = 100755 ] || [ "$(head -c 2 "$file")" != "#!" ] || { echo "not executable: $file"; exit 1; }
+  done'
 check "watch-pr tests and typecheck" skills/poteto-mode/scripts/package.json \
   bash -c 'cd skills/poteto-mode/scripts && bun install --frozen-lockfile && bun test watch-pr && bun run typecheck'
 check "statechart tests" skills/statechart/scripts/package.json \
-  bash -c 'cd skills/statechart/scripts && npm install --no-save --no-audit --no-fund && node --disable-warning=ExperimentalWarning --test test/*.test.ts'
+  bash -c 'cd skills/statechart/scripts && npm install --no-save --no-audit --no-fund && node --disable-warning=ExperimentalWarning --test --test-timeout=300000 test/*.test.ts'
 
 exit $failed
