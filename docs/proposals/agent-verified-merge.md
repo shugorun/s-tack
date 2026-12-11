@@ -1,6 +1,6 @@
 # Proposal: merge only on an independent verifier's verdict
 
-Status: stages 1 and 2 merged in #1 and tested on 2026-12-10. The Environment `verify`, its token, and the Actions policy for `pull_request_target` are set up. On 2026-12-12 the owner decided not to add the ruleset (section 8), so stage 3 is dropped, and the agent merges once the verdict covers the head, as upstream does. Written 2026-12-10, updated 2026-12-12.
+Status: stages 1 and 2 merged in #1 and tested on 2026-12-10. The Environment `verify`, its token, and the Actions policy for `pull_request_target` are set up. On 2026-12-12 the owner decided not to add the ruleset (section 8), so stage 3 is dropped, and the agent merges once the verdict covers the head, as upstream does. Stage 4 merged in #4. Written 2026-12-10, updated 2026-12-12.
 
 ## 1. Summary
 
@@ -147,11 +147,12 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN --env verify -R shugorun/s-tack
 
 ## 8. Decisions
 
-On 2026-12-12 the owner decided not to add the ruleset:
+On 2026-12-12 the owner decided not to add the ruleset, and how the agent handles notes:
 
 - **No ruleset.** Upstream has none, and the owner's goal is to follow upstream. With it, every change would wait for the verifier, the owner's small fixes included, and nothing could merge while the verifier is down, for example when the token expires, a usage limit is hit, or a service fails. Agents act as the owner's admin account, so it would not be a hard boundary either.
 - **Merge pinned to the verified head.** Shipping and Autopilot-full merge with `--match-head-commit`, not auto-merge (section 4.5).
 - **When to revisit:** when an agent merges without a verdict that covers the head, or when merges should happen while the owner's machine is off. Adding the ruleset in section 4.4 takes one API call, then the tests in stage 3.
+- **Notes get one fix round.** On PASS+NOTES the agent fixes the notes that are correct and inside the pull request, pushes once, and merges on the next PASS or PASS+NOTES without asking the owner. Every verdict on a real pull request so far was PASS+NOTES (8 of 8), so fixing the notes of every round would never end. Upstream lands PASS+NOTES as it is, and its autopilot-full gives a minor fix a single verifier at the new head. One round matches that.
 
 The decisions of 2026-12-10, as recommended, apply only if the ruleset is added:
 
