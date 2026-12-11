@@ -1,7 +1,7 @@
 name: Validate
 
-# Fast feedback on a pull request's own copy of the checks. Not a required check: a pull request can edit this file.
-# The required check is s-tack/verify from agent-verify.yml, which runs main's copy.
+# Fast feedback on a pull request's own copy of the checks. Not the verdict: a pull request can edit this file.
+# The verdict is s-tack/verify from agent-verify.yml, which runs main's copy.
 
 on:
   pull_request:

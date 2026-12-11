@@ -76,8 +76,8 @@ The owner decided not to add it (section 8). This is the design to use if it is 
 - The bypass list is decided in section 8.
 
 ### 4.5 Changes to s-tack itself
-- `docs/harness/claude-code.md`: map Shipping's verifier, a Cursor cloud agent, to the `agent-verify` workflow for a pull request into trunk in a repository that has the workflow. Elsewhere the verifier stays a subagent in a worktree. Shipping reads the verdict from the `s-tack/verify` status and the verdict comment.
-- Shipping and Autopilot-full mapping: once `s-tack/verify` on the current head is success, merge with `gh pr merge <pr> --squash --match-head-commit <head>`, and read the result back with `gh pr view --json state,mergedAt` (as upstream does). Do not arm auto-merge.
+- `docs/harness/claude-code.md`: map Shipping's verifier, a Cursor cloud agent, to the `agent-verify` workflow for a pull request that the workflow verifies: into main, from a branch in the same repository, and not a draft. Elsewhere the verifier stays a subagent in a worktree. Shipping reads the verdict from the `s-tack/verify` status and the verdict comment.
+- Shipping and Autopilot-full mapping: read `s-tack/verify` from the current head's statuses, because `gh pr checks --watch` can return before the status exists. Once it is success, merge with `gh pr merge <pr> --squash --match-head-commit <head>`, and read the result back with `gh pr view --json state,mergedAt` (as upstream does). Do not arm auto-merge.
 - In the Claude desktop app, turn on Auto-fix for the pull request. The verdict comment then wakes the session, so it does not poll for the verdict.
 - Babysit still never merges and never arms auto-merge.
 
