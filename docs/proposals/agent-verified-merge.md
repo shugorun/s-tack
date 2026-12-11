@@ -35,7 +35,7 @@ An agent opens a pull request (as the owner's gh account)
         job verify  : Claude (the verifier) audits the diff, runs the change, and returns a JSON verdict
         job report  : a deterministic step reads the verdict, then
                         - posts the verdict comment on the pull request (same shape as #715)
-                        - sets the commit status `s-tack/verify` on the head SHA (failure for anything but PASS)
+                        - sets the commit status `s-tack/verify` on the head SHA (success for PASS or PASS+NOTES, failure otherwise)
   │
 Merge: Shipping and Autopilot-full wait until `s-tack/verify` on the current head is success,
        then run `gh pr merge <pr> --squash --match-head-commit <that head>`.
