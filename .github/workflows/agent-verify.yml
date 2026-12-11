@@ -1,12 +1,12 @@
 name: Agent verify
 
-# Sets the s-tack/verify commit status on a pull request's head, the check main's ruleset requires.
+# Sets the s-tack/verify commit status on a pull request's head. The playbooks merge only on its success; no ruleset requires it.
 # An independent Claude verifier, which did not write the pull request, runs the change and returns a verdict.
 # A plain shell step, not the model, turns that verdict into the status and the pull request comment.
 #
 # pull_request_target runs this file and the scripts under .github/ from main, so a pull request cannot
 # rewrite its own verifier. It runs only for open, ready pull requests from branches in this repository.
-# A fork's pull request gets no status and stays unmergeable. See docs/proposals/agent-verified-merge.md.
+# A fork's pull request gets no status, so the playbooks never merge it. See docs/proposals/agent-verified-merge.md.
 
 on:
   pull_request_target:
