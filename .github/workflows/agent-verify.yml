@@ -6,7 +6,7 @@ name: Agent verify
 #
 # pull_request_target runs this file and the scripts under .github/ from main, so a pull request cannot
 # rewrite its own verifier. It runs only for open, ready pull requests from branches in this repository.
-# A fork's pull request gets no status and stays unmergeable. See docs/proposals/agent-verified-merge.md.
+# A fork's pull request gets no status, so the playbooks never merge it. See docs/proposals/agent-verified-merge.md.
 
 on:
   pull_request_target:
