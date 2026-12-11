@@ -21,7 +21,7 @@ On the head `{{HEAD_SHA}}`:
 1. Read the change: `git -C head diff {{PR_BASE_SHA}}...{{HEAD_SHA}}`, then the files it touches in full.
 2. Name each check that passes on main and fails on the head. Each one blocks.
 3. Run the change the way a user would, for each kind of change it makes:
-   - A skill, agent, or guide change: copy `head/` into a fresh folder, as a plugin install would. Make a small scratch project for the scenario the change is about, and run the changed skill in it with `claude -p --plugin-dir <that copy> --max-turns 30 "<the prompt a user would type>"`. Script the answers a user would give. Compare against the same run with `main`'s copy when the change claims a different behavior. Record what each run did and what it wrote.
+   - A skill, agent, or guide change: do not start `claude -p`. Secrets are scrubbed from the subprocesses you start, so a nested run cannot log in. Instead, walk through the scenario the change is about, step by step, as the changed skill instructs, against the files, scripts, and other skills it relies on. Run the scripts and tests it touches. Say in the report that you did not run the skill as a user.
    - A script change: run the real command against real input.
    - A workflow change under `.github/`: read it against the GitHub docs you can reason from and say what you could not run.
 4. Check each new or changed sentence in the docs against the skill or file it describes.
@@ -50,7 +50,7 @@ Independent verifier (I did not write this PR). Head `<short sha>`, compared wit
 |---|---|---|
 
 ### What I ran
-<what you ran as a user, and what happened>
+<what you ran or walked through, and what happened>
 
 ### Notes (do not block the merge)
 1. ...
