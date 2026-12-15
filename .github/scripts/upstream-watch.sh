@@ -47,7 +47,7 @@ if $dry_run; then
   exit 0
 fi
 
-# Everything below uses the REST API: GraphQL, which gh issue uses, failed on the Actions runner.
+# Everything below uses the REST API, not GraphQL as gh issue does: GraphQL failed on the first run.
 # Listing, not search, so a just-created issue is found before the search index has it.
 issue=$(gh api --paginate "repos/{owner}/{repo}/issues?state=open&per_page=100" \
   --jq ".[] | select(.pull_request == null and .title == \"$title\") | .number" | head -n 1)
