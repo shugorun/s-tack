@@ -59,7 +59,7 @@ Upstream's shipping step 4 says to arm auto-merge only on a pull request whose v
 - The workflow has three jobs:
   - `checks`: gets no secrets. It checks out the base at the root and the pull request head in `head/`. It runs the deterministic checks on both main and the head and records the results.
   - `verify`: runs claude-code-action with the OAuth token from the Environment `verify`. It returns the verdict through `--json-schema`.
-  - `report`: always runs, with `needs: [checks, verify]` and `if: always()`. Its only permissions are `statuses: write` and `pull-requests: write`. It reads the verdict JSON and writes the comment and the status. The model never touches the status.
+  - `report`: runs after `checks` and `verify` whatever their result, unless the run was cancelled, with `needs: [checks, verify]` and `if: !cancelled()`. A newer push cancels the run, and the new run reports on the new head, so a cancelled run posts no comment and sets no status. Its only permissions are `statuses: write` and `pull-requests: write`. It reads the verdict JSON and writes the comment and the status. The model never touches the status.
 - The verdict is the status that `report` sets, not the jobs' results, because GitHub treats a skipped job as a success. `report` sets success only for `PASS` or `PASS_WITH_NOTES`. Anything else (empty, skipped, FAIL, error) is a failure.
 
 ### 4.3 `validate.yml` (early signal)
