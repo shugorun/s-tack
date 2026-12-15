@@ -50,7 +50,7 @@ fi
 # Everything below uses the REST API, not GraphQL as gh issue does: GraphQL failed on the first run.
 # Listing, not search, so a just-created issue is found before the search index has it.
 issue=$(gh api --paginate "repos/{owner}/{repo}/issues?state=open&per_page=100" \
-  --jq ".[] | select(.pull_request == null and .title == \"$title\") | .number" | head -n 1)
+  --jq ".[] | select(.pull_request == null and .title == \"$title\") | .number" | sed -n 1p)
 body_file=$(mktemp)
 printf '%s\n' "$body" > "$body_file"
 
@@ -58,7 +58,7 @@ if [ -z "$body" ]; then
   if [ -n "$issue" ]; then
     gh api "repos/{owner}/{repo}/issues/$issue/comments" --silent \
       -f body="Nothing left to port: NOTICE.md is synced through \`$upstream@${synced:0:9}\`."
-    gh api -X PATCH "repos/{owner}/{repo}/issues/$issue" --silent -f state=closed
+    gh api -X PATCH "repos/{owner}/{repo}/issues/$issue" --silent -f state=closed -f state_reason=completed
   fi
   echo "Nothing to port after $upstream@${synced:0:9}."
 elif [ -n "$issue" ]; then
