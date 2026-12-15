@@ -6,6 +6,7 @@ s-tack is a fork of **pstack** by Lauren Tan ([poteto](https://github.com/poteto
 - Imported tree: `harness/pstack/claude-code` (the Claude Code build of pstack)
 - Imported from: `cursor/plugins@398a4386fc824cb5e5aa538b156fccc93c73857a` (2026-12-01), pstack v0.15.50
 - Import commit in this repository: the first commit, kept byte-for-byte identical to upstream
+- Synced through: `cursor/plugins@398a4386fc824cb5e5aa538b156fccc93c73857a`. Upstream changes to the imported tree after this commit are not in s-tack yet. `.github/workflows/upstream-watch.yml` lists them in an issue every Monday.
 
 The original copyright notice is kept in [LICENSE](./LICENSE). Every change made after the import is visible with:
 

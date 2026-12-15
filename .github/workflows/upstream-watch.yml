@@ -1,0 +1,30 @@
+name: Upstream watch
+
+# Keeps one open issue listing the upstream pstack commits that s-tack has not ported yet.
+# Reads the Synced through line in NOTICE.md; see .github/scripts/upstream-watch.sh.
+
+on:
+  schedule:
+    - cron: "0 0 * * 1" # Mondays at 00:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: List upstream commits to port
+        run: bash .github/scripts/upstream-watch.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
