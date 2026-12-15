@@ -2,6 +2,7 @@ name: Upstream watch
 
 # Keeps one open issue listing the upstream pstack commits that s-tack has not ported yet.
 # Reads the Synced through line in NOTICE.md; see .github/scripts/upstream-watch.sh.
+# GitHub turns off this schedule after 60 days with no activity in the repository; re-enable it on the Actions tab.
 
 on:
   schedule:

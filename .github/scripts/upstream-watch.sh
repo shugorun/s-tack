@@ -18,11 +18,16 @@ if [ -z "$synced" ]; then
   exit 1
 fi
 
-since=$(gh api "repos/$upstream/commits/$synced" --jq .commit.committer.date)
-# Backticks are dropped so each subject fits in a code span, which also keeps @names and #numbers from linking.
-commits=$(gh api "repos/$upstream/commits?sha=main&path=$tree&since=$since&per_page=100" \
-  --jq ".[] | select(.sha != \"$synced\")
-    | \"- [\\(.sha[0:9])](https://github.com/$upstream/commit/\\(.sha)) \\(.commit.committer.date[0:10]) \`\\(.commit.message | split(\"\n\")[0] | gsub(\"\`\"; \"\"))\`\"")
+# Commits reachable from upstream main and not from the synced commit, so the list goes by ancestry, not by date.
+range=$(gh api --paginate "repos/$upstream/compare/$synced...main?per_page=100" --jq '.commits[].sha')
+commits=""
+if [ -n "$range" ]; then
+  # Of those, the ones that change the tree. Backticks are dropped so each subject fits in a code span,
+  # which also keeps @names and #numbers from linking.
+  commits=$(gh api --paginate "repos/$upstream/commits?sha=main&path=$tree&per_page=100" \
+    --jq ".[] | \"\\(.sha) - [\\(.sha[0:9])](https://github.com/$upstream/commit/\\(.sha)) \\(.commit.committer.date[0:10]) \`\\(.commit.message | split(\"\\n\")[0] | gsub(\"\`\"; \"\"))\`\"" \
+    | grep -F -f <(printf '%s\n' "$range") | cut -d ' ' -f 2- || true)
+fi
 head=$(gh api "repos/$upstream/commits/main" --jq '.sha[0:9]')
 
 if [ -z "$commits" ]; then
@@ -42,7 +47,8 @@ if $dry_run; then
   exit 0
 fi
 
-issue=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+# Listing, not search, so a just-created issue is found before the search index has it.
+issue=$(gh issue list --state open --limit 1000 --json number,title \
   --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
 body_file=$(mktemp)
 printf '%s\n' "$body" > "$body_file"
