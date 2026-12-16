@@ -118,7 +118,7 @@ poteto-mode runs most of these when a step needs them: `why`, `architect`, `aren
 | [`reflect`](./skills/reflect/SKILL.md) | A long task landed and you want its recipe captured as a skill edit. |
 | [`correct`](./skills/correct/SKILL.md) | You keep correcting agents for the same mistakes. It mines your history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and CI, then tests, with docs last), and keeps a table that pairs each rule with what enforces it. |
 | [`no-prose`](./skills/no-prose/SKILL.md) | You want to cut bloat from agent-facing Markdown. It inventories docs, rules, and skills, replaces claims that code, types, lints, or tests can enforce, deletes dead prose, and drops surviving text that fails blinded ablation. |
-| [`teach`](./skills/teach/SKILL.md) | You want to understand a change or subsystem, not just read a summary. It runs `how` and `why` and weaves one plain explanation, built up diagram by diagram. |
+| [`teach`](./skills/teach/SKILL.md) | You want to understand a change or subsystem, not just read a summary. It follows `how` and `why` and weaves one plain explanation, built up diagram by diagram. |
 | [`tdd`](./skills/tdd/SKILL.md) | You're fixing a bug that has a cheap local test path: the failing test first, then the fix. |
 | [`benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | You ran a benchmark or measured a speedup or regression. It vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report it or act on it. |
 | [`no-comments`](./skills/no-comments/SKILL.md) | You want comments stripped before review. It spawns Comment Sicko, fixes the findings it accepts, and offers ways to encode the constraints the comments claimed. |
