@@ -19,4 +19,4 @@ git diff <first-commit> HEAD
 - Renamed the plugin to `s-tack`, added a marketplace definition, made line endings LF on every checkout, and updated the `pstack:` command and agent prefixes to `s-tack:`.
 - Removed the pinned `version` from both manifests, so every pushed commit is a new version that installs can update to.
 - Seated Codex in the panel roles: the Claude Code adapter runs a `codex <effort>` role value, and the default Gemini seat, through `codex exec`.
-- Arena's cross-judge prefers a pool entry that is not a runner's model, and the picker treats a vote for the voter's own model's candidate as weak evidence, whether the judge cast it or the picker did.
+- Arena prefers a judge that no runner shares a model with, and treats a vote for a candidate of the voter's own model, the judge's or the picker's, as weak evidence.
