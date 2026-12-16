@@ -112,7 +112,7 @@ A long chat accumulates context from the last task. When you change subjects, sa
 
 ## Give parallel work its own worktree
 
-If you run several agents in one checkout, they will fight over the working tree and the build output. Give each its own branch and worktree. `/swarm` and `/arena` already start each worker in one. For your own task, ask up front:
+If you run several agents in one checkout, they will fight over the working tree and the build output. Give each its own branch and worktree. `/swarm` and `/arena` usually start each worker in one. For your own task, ask up front:
 
 ```text
 /poteto-mode new task. branch off <base> in a fresh worktree, then port the parser change there.

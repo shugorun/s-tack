@@ -10,7 +10,7 @@ s-tack is my Claude Code harness for Windows, forked from [pstack](https://githu
 
 In the terminal:
 
-```bash
+```text
 /plugin marketplace add shugorun/s-tack
 /plugin install s-tack@s-tack
 ```
@@ -36,7 +36,7 @@ The other skills are situational, and poteto-mode runs them as its steps need th
 
 ## Usage
 
-Start a task with `/s-tack:poteto-mode`. It matches your request to one of 22 playbooks, copies the playbook's steps into the session's task list, and runs the other skills as the steps need them. Its replies are written for the person who uses the result and the person who maintains it.
+Start a task with `/s-tack:poteto-mode`. It matches your request to one of 22 playbooks, copies the playbook's steps into the session's task list, and runs the other skills as the steps need them. Its replies lead with what changes for you and give each claim its evidence or a label.
 
 ```
 /s-tack:poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle.
