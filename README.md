@@ -3,7 +3,7 @@
 s-tack is my Claude Code harness for Windows, forked from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (poteto), MIT. I rework it step by step, learning how each part works as I fit it to my setup. [NOTICE.md](./NOTICE.md) records where it came from and what changed.
 
 - Requires: Windows, Git for Windows (Git Bash), Node.js, GitHub CLI
-- Status: only the name, the install path and the update behavior have changed so far. The skills are still almost identical to pstack.
+- Status: the skills keep pstack's workflows but name Claude Code's tools and paths. Cursor-only features are being replaced one at a time ([#33](https://github.com/shugorun/s-tack/issues/33)).
 
 ## Install (Claude Code)
 

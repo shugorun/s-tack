@@ -18,6 +18,6 @@ git diff <first-commit> HEAD
 
 - Renamed the plugin to `s-tack`, added a marketplace definition, made line endings LF on every checkout, and updated the `pstack:` command and agent prefixes to `s-tack:`.
 - Removed the pinned `version` from both manifests, so every pushed commit is a new version that installs can update to.
-- Seated Codex in the panel roles: the Claude Code adapter runs a `codex <effort>` role value, and the default Gemini seat, through `codex exec`.
+- Seated Codex in the panel roles: a `codex <effort>` role value, and the default Gemini seat, runs through `codex exec`, as arena's Codex seats section describes.
 - Arena prefers a judge that no runner shares a model with, and treats a vote for a candidate of the voter's own model, the judge's or the picker's, as weak evidence.
-- The `no-prose` skill and the Eval playbook name Claude Code's paths and link the skills they use, so they need no adapter.
+- Skills name Claude Code's tools, paths, and models, and link the skills they use, so none reads an adapter at run time. `docs/harness/claude-code.md` maps upstream's Cursor names for porting (#33).

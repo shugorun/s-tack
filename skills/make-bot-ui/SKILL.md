@@ -8,9 +8,9 @@ disable-model-invocation: true
 ---
 # How to make a bot UI
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
-
 Build a page the user clicks. A server on this computer POSTs JSON to a webhook routine. The bot wakes with that JSON. Keep the sender key on the server. Do not put the sender key in the browser, in chat, or in this skill.
+
+Claude Code has no Automations, so it has no webhook routine. Skip each step that creates or uses the routine, its webhook URL, its sender key, or its wake: put `Skipped in Claude Code: <step>. <reason>.` in your reply and go on. Where a later step needs what a skipped step makes, use a named placeholder, such as `<webhook-url>` or `<sender-key>`.
 
 ## Create the webhook routine
 
