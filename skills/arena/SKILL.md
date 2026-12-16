@@ -27,7 +27,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` line in `~/.cursor/rules/pstack-models.mdc`, by default `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`. A judge tends to favor a candidate its own model wrote, even under a path label, and a model counts as the same at any reasoning level. So the judge is never from the parent's vendor, with Fable counted as Claude, and among the entries from other vendors, use the first that no runner uses, else the first. An `auto` or `inherit-parent` entry is the parent model. If you do not know the parent's model, apply the same order to every real slug and say that the vendor check did not run. If the Task tool rejects a slug, try the nearest valid slug of the same family, then the next entry. When no entry can run, skip the judge and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
+After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` line in `~/.cursor/rules/pstack-models.mdc`, by default `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`. A judge tends to favor a candidate its own model wrote, even under a path label, and a model counts as the same at any reasoning level. So the judge is never from the parent's vendor, with Fable counted as Claude, and among the entries from other vendors, use the first that no runner uses, else the first. An `auto` or `inherit-parent` entry is the parent model. If you do not know the parent's model, apply the same order to every real slug and say that the vendor check did not run. If the Task tool rejects a slug, try the nearest valid slug of the same family, then the next entry in that order. When no entry can run, skip the judge and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 
@@ -47,4 +47,4 @@ Verify the synthesized artifact like any other output, per the **prove-it-works*
 
 ## Outputs
 
-One synthesized artifact, with a short synthesis note alongside naming the base and why, the cross-judge's verdict or that Phase C skipped the judge, which votes were weak and how the pick was made when no vote decided, each graft with its source candidate, what was rejected and why, any convergence or dropouts, and the verification result.
+One synthesized artifact, with a short synthesis note alongside naming the base and why, the cross-judge's verdict or that Phase C skipped the judge, the runners that share a model with the judge or with you, how the pick was made when no vote decided, each graft with its source candidate, what was rejected and why, any convergence or dropouts, and the verification result.

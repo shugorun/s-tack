@@ -42,9 +42,9 @@ pstack skills use Cursor names. In Claude Code, read this file once per session,
 
 ## Codex seats
 
-A Codex seat runs the Codex CLI in place of an `Agent`. Codex is the only model from another vendor in Claude Code, so it fills every step that asks for one, such as arena's judge, and such a step has none when Codex is not ready. Every seat runs the same Codex model, so arena's judge shares a model with any Codex runner, a `codex` entry or a `gemini-*` slug on the `arena runners` line.
+A Codex seat runs the Codex CLI in place of an `Agent`. Codex is the only model from another vendor in Claude Code, so it fills every step that asks for one, such as arena's judge. Every seat runs the same Codex model, so arena's judge shares a model with any Codex runner, a `codex` entry or a `gemini-*` slug on the `arena runners` line.
 
-Codex is ready when `codex login status` exits 0 and, on Windows, `~/.codex/config.toml` sets `sandbox` under `[windows]`, without which every seat runs read-only even with `-s workspace-write`. When Codex is not ready, run the seat as `inherit-parent` and say so.
+Codex is ready when `codex login status` exits 0 and, on Windows, `~/.codex/config.toml` sets `sandbox` under `[windows]`, without which every seat runs read-only even with `-s workspace-write`. When Codex is not ready, run the seat as `inherit-parent`, which never fills a step that asks for another vendor, and say so.
 
 Spawn each seat with one `Bash` call and `run_in_background: true`, in the same message as the other seats:
 
