@@ -4,15 +4,16 @@ In this page you install the plugin, pick which models pstack uses, and run your
 
 ## Install the plugin
 
-In a Cursor chat, run:
+In Claude Code, run:
 
 ```text
-/add-plugin pstack
+/plugin marketplace add shugorun/s-tack
+/plugin install s-tack@s-tack
 ```
 
-Cursor confirms the plugin is installed.
+In the Claude desktop app, open **Settings > Plugins**, click **Add**, add the GitHub repository `shugorun/s-tack` as a marketplace, and install **s-tack** from it.
 
-In Claude Code, run `/plugin marketplace add shugorun/s-tack`, then `/plugin install s-tack@s-tack`. Claude Code prefixes plugin commands, so each command in this guide takes a `s-tack:` prefix there, such as `/s-tack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`.
+Claude Code prefixes plugin commands, so each command in this guide takes an `s-tack:` prefix, such as `/s-tack:setup-pstack`.
 
 ## Pick your models
 
@@ -59,8 +60,8 @@ Pick something real but small, and describe it the way you'd describe it to a co
 /poteto-mode add a --json flag to this command. text output stays byte-identical. verify both.
 ```
 
-Watch the todo list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
+Watch the task list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. To keep `/poteto-mode` on for the whole chat, pick it from the `/` menu with Option+Enter (Mac) or Alt+Enter (Windows) instead of Enter. That makes it a [Custom Mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which stays in context on every turn until you exit it. Custom Modes are available in the Agents Window and the CLI. Plain Enter attaches the skill to one message, and it fades as the chat moves on.
+From here you can type normal follow-ups. Claude Code keeps an invoked skill in the conversation, so the rest of the chat stays under `/poteto-mode`. In a new chat, type it again.
 
 Next: [Route work through `/poteto-mode`](./02-poteto-mode.md).
