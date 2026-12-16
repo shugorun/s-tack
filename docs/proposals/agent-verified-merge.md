@@ -1,6 +1,6 @@
 # Proposal: merge only on an independent verifier's verdict
 
-Status: stages 1 and 2 merged in #1 and tested on 2026-12-10. The Environment `verify`, its token, and the Actions policy for `pull_request_target` are set up. On 2026-12-12 the owner decided not to add the ruleset (section 8), so stage 3 is dropped, and the agent merges once the verdict covers the head, as upstream does. Stage 4 merged in #4. Written 2026-12-10, updated 2026-12-12.
+Status: stages 1 and 2 merged in #1 and tested on 2026-12-10. The Environment `verify`, its token, and the Actions policy for `pull_request_target` are set up. On 2026-12-12 the owner decided not to add the ruleset (section 8), so stage 3 is dropped, and the agent merges once the verdict covers the head, as upstream does. Stage 4 merged in #4. Since #35 the verifier rules this proposal put in `docs/harness/claude-code.md` live in the Shipping, Autopilot-full, and Opening a PR playbooks. Written 2026-12-10, updated 2026-12-16.
 
 ## 1. Summary
 

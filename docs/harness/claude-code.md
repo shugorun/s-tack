@@ -6,7 +6,7 @@ s-tack's skills name Claude Code's tools and paths. Upstream pstack names Cursor
 
 1. Take the commits that the upstream-watch issue lists, newer than the Synced through line in [NOTICE.md](../../NOTICE.md). Port only their changes under `harness/pstack/claude-code`.
 2. Write each change in s-tack's words, with the tables below. Keep every step, check, and verification upstream has, and say it in fewer words where you can.
-3. The README below its preamble stays upstream's text, byte for byte, as long as the preamble says it is unchanged.
+3. Bring README changes, such as a new skill's row, into s-tack's README in its words.
 4. Record in NOTICE.md what you skipped and why, then set Synced through to the newest commit you handled.
 
 ## Tools

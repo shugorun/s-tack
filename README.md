@@ -3,6 +3,7 @@
 s-tack is my Claude Code harness for Windows, forked from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (poteto), MIT. I rework it step by step, learning how each part works as I fit it to my setup. [NOTICE.md](./NOTICE.md) records where it came from and what changed.
 
 - Requires: Windows, Git for Windows (Git Bash), Node.js, GitHub CLI
+- Optional: the Codex CLI, for the review seat from a second vendor
 - Status: the skills keep pstack's workflows but name Claude Code's tools and paths. Cursor-only features are being replaced one at a time ([#33](https://github.com/shugorun/s-tack/issues/33)).
 
 ## Install (Claude Code)
@@ -20,244 +21,180 @@ Commands take an `s-tack:` prefix, such as `/s-tack:poteto-mode`.
 
 s-tack sets no version, so every pushed commit is a new one. To update, run `claude plugin update s-tack@s-tack`.
 
----
+## Where it comes from
 
-Below is the upstream pstack README, unchanged. Its install steps and `pstack:` prefix are upstream's. In s-tack, use the steps above and the `s-tack:` prefix.
+pstack is poteto's set of skills for shipping less code of higher quality with agents. Its bet is to go deep before going fast: once one agent can be trusted to write code it can verify, you can run many in parallel, and models from different vendors catch different bugs. s-tack keeps that bet and pstack's workflows, and names Claude Code's tools, paths, and models in place of Cursor's.
 
----
+## Get started
 
-# pstack
+1. Run [`/s-tack:setup-pstack`](./skills/setup-pstack/SKILL.md), pick a reasoning budget, and choose your models. It writes them to `~/.claude/rules/pstack-models.md`.
+2. Start any task that needs rigor with [`/s-tack:poteto-mode`](./skills/poteto-mode/SKILL.md).
 
-i'm [poteto](https://x.com/poteto). i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
+New here? The [guide](./docs/guide/README.md) walks through a first real task, from setup and prompting through verification and overnight runs. Stuck, or unsure which skill fits? Ask [`/s-tack:poteto-help`](./skills/poteto-help/SKILL.md).
 
-there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first. 
+The other skills are situational, and poteto-mode runs them as its steps need them. Without a rule, code, prose, and judgment run on `opus xhigh`, and no role runs above xhigh. Fable runs outside a review panel only when you name it or after two `opus xhigh` runs of the same brief fail. The default panel is `fable high`, `opus high`, and `codex xhigh`. The Codex seat runs the [Codex CLI](https://github.com/openai/codex) and needs it installed and logged in. Without it, that seat runs on the chat's model, and a step that needs a second vendor, such as arena's judge, is skipped with a note. `/s-tack:setup-pstack` changes any of it.
 
-**pstack is my answer.** these are the same skills i use every day to ship high quality code at Cursor. this turns cursor into a real engineering team. the goal is not to maximize loc, in fact it's the opposite. pstack helps you write less, but higher quality code.
+## Usage
 
-**pstack gives you fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can truly parallelize with confidence. start multiple agents up with `poteto-mode` and trust that they'll apply rigorous engineering principles to their work.
-
-**cursor gives you the best of all worlds.** every frontier model has its strengths and weaknesses. use any model with pstack. in fact, many of my skills use multi-model workflows to take advantage of each model's unique strengths.
-
-fork it. improve it. make it yours. PRs are welcome! 
-
-## install
-
-```bash
-/add-plugin pstack
-```
-
-in claude code:
-
-```bash
-/plugin marketplace add cursor/plugins
-/plugin install pstack@cursor-plugins
-```
-
-claude code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `cursor-plugins`, and choose **enable auto-update**. to update once by hand, run `claude plugin update pstack@cursor-plugins`.
-
-claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:poteto-mode`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/pstack:setup-pstack` writes your model choices to `~/.claude/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
-
-claude code installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while the generated copy is out of date.
-
-## get started
-
-two steps:
-
-1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md), pick a reasoning budget, and choose which models you want.
-2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
-
-new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
-
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus 5.5 at xhigh, and no role runs above xhigh. outside a review panel, fable 5.2 runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is fable 5.2 / opus 5.5 / gemini 4 neon. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
-
-## usage
-
-use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
-
-pick `/poteto-mode` from the `/` menu before you type your task, so cursor attaches the skill to the message.
-
-### just use [`/poteto-mode`](./skills/poteto-mode/SKILL.md)
-
-this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-two playbooks:
+Start a task with `/s-tack:poteto-mode`. It matches your request to one of 22 playbooks, copies the playbook's steps into the session's task list, and runs the other skills as the steps need them. Its replies are written for the person who uses the result and the person who maintains it.
 
 ```
-/poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro
-first, then fix and verify.
+/s-tack:poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle.
+repro first, then fix and verify.
 ```
 
 ```
-/poteto-mode i'm going to bed. land the stack even if ci flakes. i want everything merged by
-morning.
+/s-tack:poteto-mode i'm going to bed. land the stack even if ci flakes. i want everything merged
+by morning.
 ```
+
+Claude Code keeps an invoked skill in the conversation, so follow-ups in the same chat stay under poteto-mode. In a new chat, type it again. The playbooks for long unattended runs still name Cursor's `/loop` as their wake mechanism, and [#29](https://github.com/shugorun/s-tack/issues/29) moves them to Claude Code's. [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md) holds the full rules.
 
 <details>
-<summary>the twenty-two playbooks</summary>
+<summary>The 22 playbooks</summary>
 
-| playbook | for |
+| Playbook | For |
 |---|---|
-| [investigation](./skills/poteto-mode/playbooks/investigation.md) | a read-only question. how does x work, why was y built this way, are we sure. |
-| [bug fix](./skills/poteto-mode/playbooks/bug-fix.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
-| [perf](./skills/poteto-mode/playbooks/perf-issue.md) | trace a measured slowness and improve it against a baseline. |
-| [hillclimb](./skills/poteto-mode/playbooks/hillclimb.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
-| [runtime forensics](./skills/poteto-mode/playbooks/runtime-forensics.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) from instrumentation. |
-| [trace forensics](./skills/poteto-mode/playbooks/trace-forensics.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
-| [feature](./skills/poteto-mode/playbooks/feature.md) | new or changed behavior, built from a named data shape. |
-| [refactoring](./skills/poteto-mode/playbooks/refactoring.md) | a behavior-preserving change to structure or shape. |
-| [prototype](./skills/poteto-mode/playbooks/prototype.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
-| [visual parity](./skills/poteto-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
-| [authoring a skill](./skills/poteto-mode/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md. |
-| [eval](./skills/poteto-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/poteto-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [shipping](./skills/poteto-mode/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
-| [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
-| [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
-| [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | autopilot-full without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
-| [session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
-| [pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
-| [multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | work that spans phases or stacked PRs. |
-| [worktree cleanup](./skills/poteto-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
-| [opening a pr](./skills/poteto-mode/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
+| [Investigation](./skills/poteto-mode/playbooks/investigation.md) | A read-only question: how does X work, why was Y built this way, are we sure. |
+| [Bug fix](./skills/poteto-mode/playbooks/bug-fix.md) | Reproduce a defect, find its root cause, and fix it with runtime evidence. |
+| [Perf issue](./skills/poteto-mode/playbooks/perf-issue.md) | Trace a measured slowness and improve it against a baseline. |
+| [Hillclimb](./skills/poteto-mode/playbooks/hillclimb.md) | Improve one metric toward a target, one hypothesis at a time, with before and after measurements and one commit per accepted win. |
+| [Runtime forensics](./skills/poteto-mode/playbooks/runtime-forensics.md) | Diagnose a live symptom, such as a leak, an idle CPU spin, or a glitch, from instrumentation. |
+| [Trace forensics](./skills/poteto-mode/playbooks/trace-forensics.md) | Diagnose a captured profile: a cpuprofile, a trace, a spindump, or a heap snapshot. |
+| [Feature](./skills/poteto-mode/playbooks/feature.md) | New or changed behavior, built from a named data shape. |
+| [Refactoring](./skills/poteto-mode/playbooks/refactoring.md) | A change to structure that keeps behavior the same. |
+| [Prototype](./skills/poteto-mode/playbooks/prototype.md) | A throwaway sketch that settles a design or behavior choice cheaply, or settles an open question by observing it. |
+| [Visual parity](./skills/poteto-mode/playbooks/visual-parity.md) | Make two UI implementations match pixel for pixel. |
+| [Authoring a skill](./skills/poteto-mode/playbooks/authoring-a-skill.md) | Write or edit a `SKILL.md`. |
+| [Eval](./skills/poteto-mode/playbooks/eval.md) | Test, blinded, how a skill or prompt change affects agent behavior. |
+| [Babysit](./skills/poteto-mode/playbooks/babysit.md) | Drive a PR or a stack to merge-ready: conflicts, review threads, CI. |
+| [Shipping](./skills/poteto-mode/playbooks/shipping.md) | Verify a green stack independently, then land the verified run from the bottom up. |
+| [Autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | Drive a long task to done without stopping. |
+| [Autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | Run independent PRs to merged, one owner per PR. A swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
+| [Autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | Autopilot-full without the merge: build and verify PRs for you to review and land, stacking a PR only on one it builds on. |
+| [Session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | Resume or take over another agent's work in progress. |
+| [Pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | Suspend work in progress cleanly so it can resume later. |
+| [Multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | Work that spans phases or stacked PRs. |
+| [Worktree cleanup](./skills/poteto-mode/playbooks/worktree-cleanup.md) | Reclaim disk by pruning merged or abandoned worktrees and stale iOS simulators, with safety checks. |
+| [Opening a PR](./skills/poteto-mode/playbooks/opening-a-pr.md) | Open a ready PR from small ordered commits, with a Conventional Commits title and a briefing-style body. Every other playbook ends here. |
 
 </details>
 
+## Skills
 
-
-when invoked it:
-
-1. matches your task to a [playbook](./skills/poteto-mode/playbooks/) and opens a todo list whose first items are its steps, copied in verbatim.
-2. routes to the other skills as the steps fire.
-3. writes unslopped replies framed for the consumer and the maintainer.
-
-the full rules and playbooks live in [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md).
-
-to keep [`/poteto-mode`](./skills/poteto-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. that makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which cursor offers in the agents window and the cli. it stays in context every turn until you exit the mode. plain enter attaches it to one message only.
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
-
-## skills
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs most of these for you when a step needs them (`why`, `architect`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles). the table below is for when you want one directly:
+poteto-mode runs most of these when a step needs them: `why`, `architect`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles. The table is for when you want one directly. Type each with the `s-tack:` prefix.
 
 ```
-/how do we cancel runs? do we have an n+1 when we look up every run to cancel?
+/s-tack:how do we cancel runs? do we have an n+1 when we look up every run to cancel?
 ```
 
 ```
-/interrogate review this pr.
+/s-tack:interrogate review this pr.
 ```
 
 <details>
-<summary>all skills</summary>
+<summary>All skills</summary>
 
-| skill | use it when |
+| Skill | Use it when |
 |---|---|
-| [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
-| [`/poteto-help`](./skills/poteto-help/SKILL.md) | you're new to pstack, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/poteto-help`. |
-| [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `/in-your-own-words`. |
-| [`/sharpen`](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `/sharpen`. |
-| [`/reframe`](./skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. runs only when you type `/reframe`. |
-| [`/how`](./skills/how/SKILL.md) | you want a walkthrough of how a subsystem works. |
-| [`/why`](./skills/why/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
-| [`/recall`](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
-| [`/ketchup`](./skills/ketchup/SKILL.md) | you want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
-| [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | you want the `/ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
-| [`/blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
-| [`/architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
-| [`/arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
-| [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
-| [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
-| [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
-| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | you want to pick which models pstack uses per role. detects your models and writes a config rule. |
-| [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
-| [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
-| [`/no-prose`](./skills/no-prose/SKILL.md) | you want to cut agent-facing markdown bloat. inventories docs, rules, and skills, replaces enforceable claims with code, types, lints, or tests, deletes dead prose, and drops surviving text that fails blinded ablation. |
-| [`/teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
-| [`/tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
-| [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
-| [`/no-comments`](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
-| [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the type-system-discipline principle in syntax. |
-| [`/figure-it-out`](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
-| [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
-| [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
-| [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
-| [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
-| [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | code your formal verification covers has changed since it was last checked. updates the model, harness, or properties to match the code, reruns, and says whether each failure is drift in the verification or a bug in the code. |
-| [`/statechart`](./skills/statechart/SKILL.md) | someone who owns the behavior or proof needs to see it, not read a spec. checks a tla+ model or a lean 4 proof, draws it as mermaid, marks each rule break or unproven gap, and gives the shortest path to each one. |
-| [`/unslop`](./skills/unslop/SKILL.md) | you're cleaning up writing. removes AI tells. |
-| [`/bro`](./skills/bro/SKILL.md) | you want the last message restated in plain human language, no jargon. |
-| [`/technical-writing`](./skills/technical-writing/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
+| [`poteto-mode`](./skills/poteto-mode/SKILL.md) | Any task that is not trivial. The default way in. |
+| [`poteto-help`](./skills/poteto-help/SKILL.md) | You're new, or unsure which skill, playbook, or principle fits. It finds out what you're trying to do, answers that part, and hands you a prompt to type. Runs only when you type it. |
+| [`in-your-own-words`](./skills/in-your-own-words/SKILL.md) | You want the agent to play back your goal and the problem before it starts. Runs only when you type it. |
+| [`sharpen`](./skills/sharpen/SKILL.md) | You want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. It hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. It doesn't do the task. Runs only when you type it. |
+| [`reframe`](./skills/reframe/SKILL.md) | You can't name what you're building, so you can't ask an agent for it clearly. It starts from your files and your own words. If they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. Then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. It borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, and rewrites your description with the new words. Runs only when you type it. |
+| [`how`](./skills/how/SKILL.md) | You want a walkthrough of how a subsystem works. |
+| [`why`](./skills/why/SKILL.md) | You want to know why something was built this way. It answers from the record, not the code: the commits and PR discussions that introduced it and each later change, and other sources when that trail is thin. It cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
+| [`recall`](./skills/recall/SKILL.md) | You're starting or resuming work and want your recent context on a topic rebuilt from your chat history and the shared record, as a short current-state brief. |
+| [`ketchup`](./skills/ketchup/SKILL.md) | You want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
+| [`ketchup-video`](./skills/ketchup-video/SKILL.md) | You want the `ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
+| [`blast-radius`](./skills/blast-radius/SKILL.md) | You have a small-looking change and want to know what else it could break, with the one fact that makes it safe proven by running code, not asserted. |
+| [`architect`](./skills/architect/SKILL.md) | You're about to write code that crosses a function boundary and want the caller's usage, the types, and the module shape settled first. |
+| [`arena`](./skills/arena/SKILL.md) | You want several parallel attempts at the same thing, then the best parts of each. |
+| [`swarm`](./skills/swarm/SKILL.md) | You want parallel workers across different slices, or racing each other, then one combined report. |
+| [`interrogate`](./skills/interrogate/SKILL.md) | You have a diff and want different models to try to break it, keeping only the findings a run proves. |
+| [`automate-me`](./skills/automate-me/SKILL.md) | You want your own `-mode` skill, drafted from how you've actually worked. |
+| [`make-bot-ui`](./skills/make-bot-ui/SKILL.md) | You want a page whose buttons wake a Grok Bot over a webhook, with the sender-key handoff and Tailscale. Claude Code has no webhook routines, so there it skips the routine's steps and leaves placeholders. |
+| [`setup-pstack`](./skills/setup-pstack/SKILL.md) | You want to pick which models each role uses. It detects your models and writes the rule. |
+| [`reflect`](./skills/reflect/SKILL.md) | A long task landed and you want its recipe captured as a skill edit. |
+| [`correct`](./skills/correct/SKILL.md) | You keep correcting agents for the same mistakes. It mines your history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and CI, then tests, with docs last), and keeps a table that pairs each rule with what enforces it. |
+| [`no-prose`](./skills/no-prose/SKILL.md) | You want to cut bloat from agent-facing Markdown. It inventories docs, rules, and skills, replaces claims that code, types, lints, or tests can enforce, deletes dead prose, and drops surviving text that fails blinded ablation. |
+| [`teach`](./skills/teach/SKILL.md) | You want to understand a change or subsystem, not just read a summary. It runs `how` and `why` and weaves one plain explanation, built up diagram by diagram. |
+| [`tdd`](./skills/tdd/SKILL.md) | You're fixing a bug that has a cheap local test path: the failing test first, then the fix. |
+| [`benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | You ran a benchmark or measured a speedup or regression. It vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report it or act on it. |
+| [`no-comments`](./skills/no-comments/SKILL.md) | You want comments stripped before review. It spawns Comment Sicko, fixes the findings it accepts, and offers ways to encode the constraints the comments claimed. |
+| [`typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | You're reading or editing TypeScript. It grounds the type-system-discipline principle in syntax. |
+| [`figure-it-out`](./skills/figure-it-out/SKILL.md) | No playbook fits. It designs a rigorous playbook for the task that you can audit. |
+| [`show-me-your-work`](./skills/show-me-your-work/SKILL.md) | You want a decision trail to review. It logs decisions to a TSV you can commit. |
+| [`create-verification-skill`](./skills/create-verification-skill/SKILL.md) | Your project has no scripted way to prove app behavior. It generates a project-local verify skill with a feature map, for any language or platform. |
+| [`maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | Your verify skill's feature map has drifted from the app. One wave of source reads and one live pass, then at most one PR of proven corrections. |
+| [`create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | Tests can't reach the case that breaks a race, a retry, a state machine, a parser, or unsafe code. It verifies one property with the tool that fits and generates a project-local skill that rechecks it on every change. |
+| [`maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | Code your formal verification covers has changed since it was last checked. It updates the model, harness, or properties to match the code, reruns them, and says whether each failure is drift in the verification or a bug in the code. |
+| [`statechart`](./skills/statechart/SKILL.md) | Someone who owns the behavior or the proof needs to see it, not read a spec. It checks a TLA+ model or a Lean 4 proof, draws it as Mermaid, marks each rule break or unproven gap, and gives the shortest path to each. |
+| [`unslop`](./skills/unslop/SKILL.md) | You're cleaning up writing. It removes AI tells. |
+| [`bro`](./skills/bro/SKILL.md) | You want the last message restated in plain language, with no jargon. |
+| [`technical-writing`](./skills/technical-writing/SKILL.md) | You're writing docs, RFCs, READMEs, PR descriptions, or commit messages. A layered standard: Diátaxis, Google's developer style, Simplified Technical English, and Global English. |
 
 </details>
 
-
-
-### examples
-
-mostly i type [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task and let it route to a playbook. the other skills fire as the steps need them. a few i reach for directly.
-
-
 <details>
-<summary>all the examples</summary>
+<summary>More examples</summary>
 
 ```
-bug fix:           /poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even
-                   when idle. repro first, then fix and verify.
-perf:              /poteto-mode a big list takes a second or two to load even though we virtualize.
-                   run a cpu trace and tell me why.
-feature:           /poteto-mode build a small feature behind a feature flag. verify it really works.
-prototype:         /poteto-mode build two prototypes of the markdown renderer so we can compare.
-                   spawn an agent for each.
-multi-phase:       /poteto-mode open source these skills as a plugin. nothing internal leaks, work
-                   in a temp dir, show me the dependency graph first.
-overnight run:     /poteto-mode i'm going to bed. land the stack even if ci flakes. i want
+bug fix:           /s-tack:poteto-mode this pr has a subtle bug where the scroll drifts every 750ms
+                   even when idle. repro first, then fix and verify.
+perf:              /s-tack:poteto-mode a big list takes a second or two to load even though we
+                   virtualize. run a cpu trace and tell me why.
+feature:           /s-tack:poteto-mode build a small feature behind a feature flag. verify it really
+                   works.
+prototype:         /s-tack:poteto-mode build two prototypes of the markdown renderer so we can
+                   compare. spawn an agent for each.
+multi-phase:       /s-tack:poteto-mode open source these skills as a plugin. nothing internal leaks,
+                   work in a temp dir, show me the dependency graph first.
+overnight run:     /s-tack:poteto-mode i'm going to bed. land the stack even if ci flakes. i want
                    everything merged by morning.
-babysit:           /poteto-mode check on pr 123. anything outstanding?
-visual parity:     /poteto-mode the row spacing is too tall when this flag is on. the second image
-                   is correct. repro and fix until it matches.
-figure it out:     /poteto-mode i'm stepping away. migrate every caller from the synchronous store
-                   to the new async one, keeping behavior identical. i want to trust it was done
-                   right when i'm back.
-how:               /how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-why:               /why is this feature flag not on yet?
-architect:         design this instrumentation to be high signal with no false positives. /architect
-                   this first.
-arena:             /arena take my prompt to the arena verbatim. i want to compare their proposals
-                   with yours.
-swarm:             /swarm check every package under packages/ against its check.sh. one worker per
-                   package. one report.
-interrogate:       /interrogate review this pr.
-tdd:               /tdd implement
+babysit:           /s-tack:poteto-mode check on pr 123. anything outstanding?
+visual parity:     /s-tack:poteto-mode the row spacing is too tall when this flag is on. the second
+                   image is correct. repro and fix until it matches.
+figure it out:     /s-tack:poteto-mode i'm stepping away. migrate every caller from the synchronous
+                   store to the new async one, keeping behavior identical. i want to trust it was
+                   done right when i'm back.
+how:               /s-tack:how do we cancel runs? do we have an n+1 when we look up every run to
+                   cancel?
+why:               /s-tack:why is this feature flag not on yet?
+architect:         design this instrumentation to be high signal with no false positives.
+                   /s-tack:architect this first.
+arena:             /s-tack:arena take my prompt to the arena verbatim. i want to compare their
+                   proposals with yours.
+swarm:             /s-tack:swarm check every package under packages/ against its check.sh. one
+                   worker per package. one report.
+interrogate:       /s-tack:interrogate review this pr.
+tdd:               /s-tack:tdd implement
 unslop:            can we unslop and tighten the new changes?
-reflect:           /reflect that took too long. capture what we learned so the next run doesn't
-                   repeat it.
-correct:           /correct
-no-prose:          /no-prose
-show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
-automate-me:       /automate-me
-help:              /poteto-help which skill should i use to review this branch?
+reflect:           /s-tack:reflect that took too long. capture what we learned so the next run
+                   doesn't repeat it.
+correct:           /s-tack:correct
+no-prose:          /s-tack:no-prose
+show-me-your-work: /s-tack:show-me-your-work keep a decision trail i can review when i'm back.
+automate-me:       /s-tack:automate-me
+help:              /s-tack:poteto-help which skill should i use to review this branch?
 ```
 
 </details>
 
-## the `poteto-agent` and Comment Sicko subagents
+## Subagents
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
+[`s-tack:poteto-agent`](./agents/poteto-agent.md) wraps the delegates a poteto-mode run spawns. It reads poteto-mode in full, including its principles index, before any work, and a `general-purpose` agent in its place skips that read and drifts. Don't spawn it to run the playbook itself, because the chat that receives `/s-tack:poteto-mode` does that.
 
-pstack also ships [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) as the wrapper for delegates spawned during a run. it reads `poteto-mode` in full, including its inline principles index, before doing any work. substituting `generalPurpose` skips that read and drifts. do not spawn `poteto-agent` to run the playbook itself.
+[`s-tack:comment-sicko`](./agents/comment-sicko.md) deletes the comments in the scope it's given and condemns the workaround code they excuse. Run it through [`/s-tack:no-comments`](./skills/no-comments/SKILL.md), not directly.
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) and [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) route through the same wrapper.
+## Principles
 
-pstack also ships [Comment Sicko](./agents/comment-sicko.md), a read-only comment reviewer available as `subagent_type: "comment-sicko"`. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
-
-## principles
-
-twenty-four short skills, one principle each. `poteto-mode` indexes them inline and reads that index at task start. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
+Twenty-four short skills, one principle each. poteto-mode indexes them inline and reads that index at the start of a task. The standalone files let other skills name a principle and let the index point at the full rule.
 
 <details>
-<summary>all twenty-four principles</summary>
+<summary>All 24 principles</summary>
 
-| principle | group | rule |
+| Principle | Group | Rule |
 |---|---|---|
 | [laziness-protocol](./skills/principle-laziness-protocol/SKILL.md) | core | Bias toward deletion and the smallest change that solves the problem. |
 | [foundational-thinking](./skills/principle-foundational-thinking/SKILL.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious. |
@@ -286,36 +223,25 @@ twenty-four short skills, one principle each. `poteto-mode` indexes them inline 
 
 </details>
 
-## not shipped here
+## Not included
 
-a few things `poteto-mode` references but doesn't bundle:
+- `deslop`, `control-ui`, and `control-cli` ship in Cursor's `cursor-team-kit` plugin, which poteto-mode names but s-tack does not bundle. [#22](https://github.com/shugorun/s-tack/issues/22) ports them under their MIT license.
+- `create-skill` is a Cursor built-in that the Authoring a skill playbook uses. [#29](https://github.com/shugorun/s-tack/issues/29) gives it a Claude Code route.
+- Upstream's benny automation pack, which triages Slack bug reports and reproduces them, is left out, because it runs on Cursor Automations ([#31](https://github.com/shugorun/s-tack/issues/31)).
+- There is no planning skill. Upstream's view is that the best spec is code. When you want a plan, the [Multi-phase plan playbook](./skills/poteto-mode/playbooks/multi-phase-plan.md) writes one.
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
-- `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/autopilot` that watches a pr. inside `poteto-mode`, pr-status requests go to the [babysit playbook](./skills/poteto-mode/playbooks/babysit.md) instead.
+## Make it yours
 
-install `cursor-team-kit` alongside pstack if you want the full set.
+poteto-mode is poteto's style, and you may want your own. [`/s-tack:automate-me`](./skills/automate-me/SKILL.md) mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through s-tack underneath, so you keep s-tack as the base and get your own routing skill beside poteto-mode.
 
-## why are there no planning skills?
+Models are yours to pick too. [`/s-tack:setup-pstack`](./skills/setup-pstack/SKILL.md) detects the models you can use and writes `~/.claude/rules/pstack-models.md`, which maps each role, such as code, judgment, and the review panels, to a model. Every skill reads it and falls back to its defaults for a role the rule leaves out.
 
-cursor already has a great plan mode which works great with pstack. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/poteto-mode`](./skills/poteto-mode/SKILL.md) covers it, but it's not a default. 
+When a default changes, a rule written before the change still pins the old default until you run `/s-tack:setup-pstack` again. That run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. To drop a pin it does not recognize, delete that role's line or the file first.
 
-## make it yours
+## Keeping up with upstream
 
-`poteto-mode` is my style. you may not want exactly that.
+The Synced through line in [NOTICE.md](./NOTICE.md) names the last upstream pstack commit that s-tack has ported. Every Monday a workflow lists the newer upstream commits in an issue, and the [porting guide](./docs/harness/claude-code.md) says how to bring each one over in s-tack's words.
 
-type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
+## License
 
-models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
-
-when a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. that run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. to drop a pin it does not recognize, delete that role's line or the file first.
-
-## automations
-
-pstack also ships a dormant [benny automation pack](https://github.com/cursor/plugins/tree/main/pstack/automations/benny). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
-
-to set it up, point cursor at [`FOR_AGENTS.md`](https://github.com/cursor/plugins/blob/main/pstack/automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
-
-## license
-
-MIT
+MIT. [LICENSE](./LICENSE) keeps the original copyright notice, and [NOTICE.md](./NOTICE.md) lists what s-tack changed.

@@ -21,3 +21,4 @@ git diff <first-commit> HEAD
 - Seated Codex in the panel roles: a `codex <effort>` role value, and the default Gemini seat, runs through `codex exec`, as arena's Codex seats section describes.
 - Arena prefers a judge that no runner shares a model with, and treats a vote for a candidate of the voter's own model, the judge's or the picker's, as weak evidence.
 - Skills name Claude Code's tools, paths, and models, and link the skills they use, so none reads an adapter at run time. `docs/harness/claude-code.md` maps upstream's Cursor names for porting (#33).
+- Rewrote the README for s-tack in place of upstream's, and the guide's install and usage steps for Claude Code (#32).
