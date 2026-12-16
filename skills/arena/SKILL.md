@@ -15,7 +15,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
 3. Pick the runners from the `arena runners` line in `~/.claude/rules/pstack-models.md`, by default `fable high`, `opus high`, and `codex xhigh`. A value `<model> <effort>` is an `Agent` with that `model` and `effort`, and a `codex` value is a [Codex seat](#codex-seats). An `auto` or `inherit-parent` entry is the parent model, so leave `model` out and spawn `general-purpose`. A value's model is its family. Fable, Opus, Sonnet, and Haiku are one vendor, Claude. Codex is the only other vendor, so it fills every step that asks for one. If `Agent` rejects a model, drop that seat, keep at least two runners, and say so. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per poteto-mode's [Subagents](../poteto-mode/SKILL.md#subagents) section.
-4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per [principle-separate-before-serializing-shared-state](../principle-separate-before-serializing-shared-state/SKILL.md).
+4. Give each candidate its own output location, a git worktree where possible, otherwise its own folder outside the system temp folder, which a Codex seat needs, per [principle-separate-before-serializing-shared-state](../principle-separate-before-serializing-shared-state/SKILL.md).
 
 ## Phase B: Fan out
 

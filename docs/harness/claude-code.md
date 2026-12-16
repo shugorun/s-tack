@@ -63,4 +63,4 @@ s-tack's skills name Claude Code's tools and paths. Upstream pstack names Cursor
 | Shipping's verifier, merging, and acting on a verdict | The `agent-verify` workflow, as the [Shipping playbook](../../skills/poteto-mode/playbooks/shipping.md) describes. |
 | A built-in PR tool | `gh pr create`, as the [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) describes. |
 
-Cursor features with no s-tack counterpart yet, such as `/loop`, `create-skill`, Custom Modes, and Cursor Projects, are tracked in #33.
+Cursor features with no s-tack counterpart yet have their own issues: `/loop` and `create-skill` in #29, `deslop` and the control skills in #22, Custom Modes in #19, and Automations and Cursor Projects in #31.

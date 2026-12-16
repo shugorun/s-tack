@@ -19,7 +19,7 @@ The default role-to-model mapping is the rule shape in step 5. If `~/.claude/rul
 
 A rule written for Cursor's pstack names Cursor slugs. Read `claude-<family>-<version>-<effort>[-fast]` as `<family> <effort>`, and `gemini-*` as `codex` at the slug's effort, or `inherit-parent` when Codex is not detected. Then replace its old defaults:
 
-- In a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`), a `gemini-4-neon-high` entry, or a `gemini-4-*` entry other than `gemini-4-neon-*`, becomes `codex xhigh`. A Gemini 4 Neon entry at another level is the user's choice.
+- In a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`), a `gemini-4-neon-high` entry, or a `gemini-4-*` entry other than `gemini-4-neon-*`, becomes `codex xhigh`, or `inherit-parent` when Codex is not detected. A Gemini 4 Neon entry at another level is the user's choice.
 - Without a `# defaults: 3` line, an `arena cross-judge pool` of exactly one Fable, one Opus, and one Gemini entry takes step 5's list, and `# budget: unlimited` becomes `large`, because no role runs above `xhigh`.
 - Without `# defaults: 2` either, a `grok-*` entry in `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, or `swarm workers` takes the role's step 5 default. A panel list of exactly one Opus entry and one `grok-*` entry takes step 5's list, and any other `grok-*` entry in a list becomes `opus high`.
 
