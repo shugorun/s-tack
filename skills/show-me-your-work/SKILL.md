@@ -64,7 +64,7 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Cross-model review of the trail
 
-Before handing back, have another vendor's model review the run: a [Codex seat](../arena/SKILL.md#codex-seats). Copy the audit trail and this run's transcript into the seat's `<dir>` and name them in its brief, because the seat may not be able to read your home folder. Self-review is not a substitute, so when Codex is not ready, skip the review and say so. The reviewer flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per [poteto-mode's Subagents section](../poteto-mode/SKILL.md#subagents).
+Before handing back, have another vendor's model review the run: a [Codex seat](../arena/SKILL.md#codex-seats). Copy the audit trail and this run's transcript into the seat's `<dir>` and name them in its brief, because the seat may not be able to read your home folder. Self-review is not a substitute, so when Codex is not ready, skip the review and say so. The reviewer flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Run the seat at the effort of the `codex` entry in the model rule's `interrogate reviewers` line, or at `xhigh` when the rule or that line has none.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.
