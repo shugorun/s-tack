@@ -20,4 +20,4 @@ git diff <first-commit> HEAD
 - Removed the pinned `version` from both manifests, so every pushed commit is a new version that installs can update to.
 - Seated Codex in the panel roles: the Claude Code adapter runs a `codex <effort>` role value, and the default Gemini seat, through `codex exec`.
 - Arena prefers a judge that no runner shares a model with, and treats a vote for a candidate of the voter's own model, the judge's or the picker's, as weak evidence.
-- The `no-prose` skill and the Eval playbook name Claude Code's paths and link the skills they use, so they need no adapter. The rest of s-tack follows, per #33.
+- The `no-prose` skill and the Eval playbook name Claude Code's paths and link the skills they use, so they need no adapter.
