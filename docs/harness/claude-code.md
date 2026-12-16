@@ -62,5 +62,9 @@ s-tack's skills name Claude Code's tools and paths. Upstream pstack names Cursor
 | Cloud agents | A worktree. A step that needs the cloud agent itself, such as its dashboard or its machine, is skipped. |
 | Shipping's verifier, merging, and acting on a verdict | The `agent-verify` workflow, as the [Shipping playbook](../../skills/poteto-mode/playbooks/shipping.md) describes. |
 | A built-in PR tool | `gh pr create`, as the [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) describes. |
+| `/loop` | Claude Code's `loop` skill, which the agent starts itself. Its prompt names the playbook's path, because a wake does not reload a skill that sets `disable-model-invocation`. A wake on an event is a background command that exits on it, as the [Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) describes. |
+| `create-skill` | The `skill-creator` skill from `skill-creator@claude-plugins-official`, as the [Authoring a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md) describes. |
+| Plan Mode | Claude Code's plan mode. |
+| Cursor's babysit skill | Leave the mention out. Claude Code's `/steward` and `/ship` start only when the user types them. |
 
-Cursor features with no s-tack counterpart yet have their own issues: `/loop` and `create-skill` in #29, `deslop` and the control skills in #22, Custom Modes in #19, and Automations and Cursor Projects in #31.
+Cursor features with no s-tack counterpart yet have their own issues: `deslop` and the control skills in #22, Custom Modes in #19, and Automations and Cursor Projects in #31.

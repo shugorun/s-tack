@@ -22,3 +22,4 @@ git diff <first-commit> HEAD
 - Arena prefers a judge that no runner shares a model with, and treats a vote for a candidate of the voter's own model, the judge's or the picker's, as weak evidence.
 - Skills name Claude Code's tools, paths, and models, and link the skills they use, so none reads an adapter at run time. `docs/harness/claude-code.md` maps upstream's Cursor names for porting (#33).
 - Rewrote the README for s-tack in place of upstream's, and the guide's install and usage steps for Claude Code (#32).
+- Moved Cursor's `/loop`, `create-skill`, and Plan Mode to Claude Code's `loop` skill, Anthropic's `skill-creator`, and Claude Code's plan mode (#29).

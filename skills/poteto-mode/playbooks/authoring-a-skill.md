@@ -2,7 +2,7 @@
 
 **You own the skill's voice.**
 
-1. Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).
+1. Write it with the `skill-creator` skill from Anthropic's `skill-creator@claude-plugins-official` plugin. When it is not installed, tell the user once that `/plugin install skill-creator@claude-plugins-official` adds it, and write the `SKILL.md` per [Claude Code's skill docs](https://code.claude.com/docs/en/skills).
 2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
 3. Test cases if structural. Skip if subjective.
 4. Run [Opening a PR](opening-a-pr.md).

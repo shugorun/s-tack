@@ -48,7 +48,7 @@ repro first, then fix and verify.
 by morning.
 ```
 
-Claude Code keeps an invoked skill in the conversation, so follow-ups in the same chat stay under poteto-mode. In a new chat, type it again. The playbooks for long unattended runs still name Cursor's `/loop` as their wake mechanism, and [#29](https://github.com/shugorun/s-tack/issues/29) moves them to Claude Code's. [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md) holds the full rules.
+Claude Code keeps an invoked skill in the conversation, so follow-ups in the same chat stay under poteto-mode. In a new chat, type it again. For a long unattended run, say what done means and "/loop until done". The agent starts Claude Code's `loop` skill itself and keeps waking until the checks pass, as long as Claude Code stays open. [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md) holds the full rules.
 
 <details>
 <summary>The 22 playbooks</summary>
@@ -226,7 +226,6 @@ Twenty-four short skills, one principle each. poteto-mode indexes them inline an
 ## Not included
 
 - `deslop`, `control-ui`, and `control-cli` ship in Cursor's `cursor-team-kit` plugin, which poteto-mode names but s-tack does not bundle. [#22](https://github.com/shugorun/s-tack/issues/22) ports them under their MIT license.
-- `create-skill` is a Cursor built-in that the Authoring a skill playbook uses. [#29](https://github.com/shugorun/s-tack/issues/29) gives it a Claude Code route.
 - Upstream's benny automation pack, which triages Slack bug reports and reproduces them, is left out, because it runs on Cursor Automations ([#31](https://github.com/shugorun/s-tack/issues/31)).
 - There is no planning skill. Upstream's view is that the best spec is code. When you want a plan, the [Multi-phase plan playbook](./skills/poteto-mode/playbooks/multi-phase-plan.md) writes one.
 
