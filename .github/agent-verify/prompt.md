@@ -29,7 +29,7 @@ On the head `{{HEAD_SHA}}`:
 
 ## When to block
 
-Block only for a problem you can show: a check that fails on the head and passes on main, a failing run on the head, a bug a user would hit, or a doc line this pull request made wrong. A problem main already has does not block unless this pull request copies it or newly reaches it. Everything else goes in the notes.
+Block only for a problem you can show: a check that fails on the head and passes on main, a failing run on the head, a bug a user would hit, or a doc line this pull request made wrong. A problem main already has does not block unless this pull request copies it or newly reaches it. Everything else goes in the notes. Before you return, check each note against this rule, and move any that meets it to the blocking problems.
 
 ## The verdict
 
