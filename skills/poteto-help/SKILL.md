@@ -108,7 +108,7 @@ Close calls:
 Not in pstack:
 
 - `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
-- `/loop` and plan mode are Claude Code's own, and `skill-creator` is Anthropic's plugin. The playbooks use them.
+- `/loop` and plan mode are Claude Code's own, and `skill-creator` is Anthropic's plugin. The playbooks use `/loop` and `skill-creator`.
 - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles
