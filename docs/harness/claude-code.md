@@ -66,5 +66,6 @@ s-tack's skills name Claude Code's tools and paths. Upstream pstack names Cursor
 | `create-skill` | The `skill-creator` skill from `skill-creator@claude-plugins-official`, as the [Authoring a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md) describes. |
 | Plan Mode | Claude Code's plan mode. |
 | Cursor's babysit skill | Leave the mention out. Claude Code's `/steward` and `/ship` start only when the user types them. |
+| `/deslop` from `cursor-team-kit` | s-tack's own [deslop](../../skills/deslop/SKILL.md), ported from `cursor-team-kit`. |
 
-Cursor features with no s-tack counterpart yet have their own issues: `deslop` and the control skills in #22, Custom Modes in #19, and Automations and Cursor Projects in #31.
+Cursor features with no s-tack counterpart yet have their own issues: the control skills in #22, Custom Modes in #19, and Automations and Cursor Projects in #31.

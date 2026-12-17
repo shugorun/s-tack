@@ -23,3 +23,10 @@ git diff <first-commit> HEAD
 - Skills name Claude Code's tools, paths, and models, and link the skills they use, so none reads an adapter at run time. `docs/harness/claude-code.md` maps upstream's Cursor names for porting (#33).
 - Rewrote the README for s-tack in place of upstream's, and the guide's install and usage steps for Claude Code (#32).
 - Moved Cursor's `/loop`, `create-skill`, and Plan Mode to Claude Code's `loop` skill, Anthropic's `skill-creator`, and Claude Code's plan mode (#29).
+- Bundled `deslop`, which upstream takes from Cursor's `cursor-team-kit` plugin (#22). See below.
+
+## Skills from cursor-team-kit
+
+These skills come from Cursor's `cursor-team-kit` plugin (<https://github.com/cursor/plugins/tree/main/cursor-team-kit>), also under the MIT License. Each skill's folder keeps Cursor's copyright notice in its `LICENSE` file.
+
+- `skills/deslop`: from `cursor/plugins@b21ab167c8d6aad6e4d91bc0de429eedd49665ed`. It checks the diff against trunk, the default branch that `gh` reports, instead of `main`.

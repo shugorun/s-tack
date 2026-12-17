@@ -82,7 +82,7 @@ Claude Code keeps an invoked skill in the conversation, so follow-ups in the sam
 
 ## Skills
 
-poteto-mode runs most of these when a step needs them: `why`, `architect`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles. The table is for when you want one directly. Type each with the `s-tack:` prefix.
+poteto-mode runs most of these when a step needs them: `why`, `architect`, `arena`, `swarm`, `interrogate`, `deslop`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles. The table is for when you want one directly. Type each with the `s-tack:` prefix.
 
 ```
 /s-tack:how do we cancel runs? do we have an n+1 when we look up every run to cancel?
@@ -121,6 +121,7 @@ poteto-mode runs most of these when a step needs them: `why`, `architect`, `aren
 | [`teach`](./skills/teach/SKILL.md) | You want to understand a change or subsystem, not just read a summary. It follows `how` and `why` and weaves one plain explanation, built up diagram by diagram. |
 | [`tdd`](./skills/tdd/SKILL.md) | You're fixing a bug that has a cheap local test path: the failing test first, then the fix. |
 | [`benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | You ran a benchmark or measured a speedup or regression. It vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report it or act on it. |
+| [`deslop`](./skills/deslop/SKILL.md) | You want AI slop out of the code in your diff: needless comments, unusual defensive checks, casts to `any`, deep nesting. From Cursor's `cursor-team-kit`. |
 | [`no-comments`](./skills/no-comments/SKILL.md) | You want comments stripped before review. It spawns Comment Sicko, fixes the findings it accepts, and offers ways to encode the constraints the comments claimed. |
 | [`typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | You're reading or editing TypeScript. It grounds the type-system-discipline principle in syntax. |
 | [`figure-it-out`](./skills/figure-it-out/SKILL.md) | No playbook fits. It designs a rigorous playbook for the task that you can audit. |
@@ -225,7 +226,7 @@ Twenty-four short skills, one principle each. poteto-mode indexes them inline an
 
 ## Not included
 
-- `deslop`, `control-ui`, and `control-cli` ship in Cursor's `cursor-team-kit` plugin, which poteto-mode names but s-tack does not bundle. [#22](https://github.com/shugorun/s-tack/issues/22) ports them under their MIT license.
+- `control-ui` and `control-cli` ship in Cursor's `cursor-team-kit` plugin, which poteto-mode names but s-tack does not bundle yet. [#22](https://github.com/shugorun/s-tack/issues/22) ports them under their MIT license, as it did `deslop`.
 - Upstream's benny automation pack, which triages Slack bug reports and reproduces them, is left out, because it runs on Cursor Automations ([#31](https://github.com/shugorun/s-tack/issues/31)).
 - There is no planning skill. Upstream's view is that the best spec is code. When you want a plan, the [Multi-phase plan playbook](./skills/poteto-mode/playbooks/multi-phase-plan.md) writes one.
 
