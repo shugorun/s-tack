@@ -29,4 +29,4 @@ git diff <first-commit> HEAD
 
 These skills come from Cursor's `cursor-team-kit` plugin (<https://github.com/cursor/plugins/tree/main/cursor-team-kit>), also under the MIT License. Each skill's folder keeps Cursor's copyright notice in its `LICENSE` file.
 
-- `skills/deslop`: from `cursor/plugins@b21ab167c8d6aad6e4d91bc0de429eedd49665ed`. It checks the diff against trunk instead of `main`.
+- `skills/deslop`: from `cursor/plugins@b21ab167c8d6aad6e4d91bc0de429eedd49665ed`. It checks the diff against trunk, the default branch that `gh` reports, instead of `main`.

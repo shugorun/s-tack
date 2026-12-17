@@ -5,7 +5,7 @@ description: Remove AI-generated code slop and clean up code style
 
 # Remove AI code slop
 
-Check the diff against trunk and remove AI-generated slop introduced in the branch.
+Check the diff against trunk, the repository's default branch (`gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`), and remove AI-generated slop introduced in the branch.
 
 ## Focus Areas
 
