@@ -21,7 +21,7 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).
-- Before commit → `/deslop` from the `cursor-team-kit` plugin. Before review → [no-comments](../no-comments/SKILL.md).
+- Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md).
 - Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
 - A number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md).
 - PR status → the [Babysit](playbooks/babysit.md) playbook. Landing a green stack → the [Shipping](playbooks/shipping.md) playbook.

@@ -43,7 +43,7 @@ Installing changes nothing until the user invokes a skill. Only `/setup-pstack` 
 
 If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/setup-pstack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/poteto-mode` for work that needs rigor.
 
-s-tack is pstack for Claude Code. Some steps still name Cursor-only features, such as `/deslop` or Automations, and <https://github.com/shugorun/s-tack/issues/33> tracks replacing them. Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/poteto-mode`, `/how`, and `/teach`, spawn Claude Code subagents, some with per-role models, so those parts may not work there.
+s-tack is pstack for Claude Code. Some steps still name Cursor-only features, such as `control-ui` or Automations, and <https://github.com/shugorun/s-tack/issues/33> tracks replacing them. Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/poteto-mode`, `/how`, and `/teach`, spawn Claude Code subagents, some with per-role models, so those parts may not work there.
 
 ## Start a task with `/poteto-mode`
 
@@ -74,6 +74,7 @@ The default answer is `/poteto-mode`, which runs most of the others when its ste
 | Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
+| Remove AI slop from the code in a diff: needless comments, unusual defensive checks, casts to `any`, deep nesting | [`/deslop`](../deslop/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
 | Clean AI tells out of prose | [`/unslop`](../unslop/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/technical-writing`](../technical-writing/SKILL.md) |
@@ -107,7 +108,7 @@ Close calls:
 
 Not in pstack:
 
-- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
+- `control-cli` and `control-ui` ship in Cursor's `cursor-team-kit` plugin. s-tack bundles that plugin's `/deslop`.
 - `/loop` and plan mode are Claude Code's own, and `skill-creator` is Anthropic's plugin. The playbooks use `/loop` and `skill-creator`.
 - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
