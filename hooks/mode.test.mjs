@@ -85,10 +85,19 @@ test("the trail is still found after the session moves to a worktree", () => {
   assert.equal(trailIn(run("restore", start("compact"), worktree)), trail);
 });
 
-test("a fork is told to look for the mode in its own conversation", () => {
+test("a fork is told to look for the mode in its own conversation, or in the summary of a compacted one", () => {
   const { run } = project();
   run("begin", typed);
-  assert.match(run("restore", { ...start("fork"), session_id: "0c42fb3a-0000" }), /^If this conversation has a line/);
+  const context = run("restore", { ...start("fork"), session_id: "0c42fb3a-0000" });
+  assert.match(context, /was on in this conversation if .*\[s-tack trail\].*summary/);
+  assert.match(context, /call the Skill tool with s-tack:poteto-mode/);
+});
+
+test("the turn that starts the mode and every later message ask for the line that shows the user where the run is", () => {
+  const { run } = project();
+  for (const context of [run("begin", typed), run("remind", { hook_event_name: "UserPromptSubmit" })]) {
+    assert.match(context, /`poteto-mode: Feature, step 5 \(verify\)`/);
+  }
 });
 
 test("a session that never used the mode hears nothing", () => {

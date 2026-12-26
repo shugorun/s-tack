@@ -62,6 +62,6 @@ Pick something real but small, and describe it the way you'd describe it to a co
 
 Watch the task list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. The rest of the chat stays under `/poteto-mode`, even after a compaction or a resume. In a new chat, type it again.
+From here you can type normal follow-ups. The rest of the chat stays under `/poteto-mode`, even after a compaction or a resume, and each reply starts with a `poteto-mode:` line that names the playbook and step. In a new chat, type it again.
 
 Next: [Route work through `/poteto-mode`](./02-poteto-mode.md).
