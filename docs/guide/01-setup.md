@@ -4,7 +4,7 @@ In this page you install the plugin, pick which models pstack uses, and run your
 
 ## Install the plugin
 
-In Claude Code, run:
+s-tack's hooks run on [Node](https://nodejs.org/en/download) 24 or later, so install that first. Then, in Claude Code, run:
 
 ```text
 /plugin marketplace add shugorun/s-tack
@@ -62,6 +62,6 @@ Pick something real but small, and describe it the way you'd describe it to a co
 
 Watch the task list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. Claude Code keeps an invoked skill in the conversation, so the rest of the chat stays under `/poteto-mode`. In a new chat, type it again.
+From here you can type normal follow-ups. The rest of the chat stays under `/poteto-mode`, even after a compaction or a resume. In a new chat, type it again.
 
 Next: [Route work through `/poteto-mode`](./02-poteto-mode.md).

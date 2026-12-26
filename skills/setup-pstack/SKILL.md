@@ -9,6 +9,8 @@ Write `~/.claude/rules/pstack-models.md`, the rule that sets pstack's model per 
 
 ## Steps
 
+First run `node --version`. s-tack's hooks, and most of its scripts, need Node 24 or later on PATH. When it is missing or older, tell the user to install Node 26 from <https://nodejs.org/en/download>, then go on with the steps.
+
 ### 1. Detect available models
 
 List the `model` values the `Agent` tool schema accepts, each with the `effort` values it lists. That is the dependable source. A detected value is `<model> <effort>`, such as `opus xhigh`. When Codex is ready, as [arena's Codex seats](../arena/SKILL.md#codex-seats) defines it, `codex low` through `codex xhigh` are detected too. When Codex is logged in but its Windows sandbox is not set up, tell the user to set it up with the Codex Windows docs, <https://developers.openai.com/codex/windows>. If you cannot detect any, ask the user to paste the models they have. Never write a real value you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid.
