@@ -12,6 +12,8 @@ const SKILL = "s-tack:poteto-mode";
 const MARK = "[s-tack trail]";
 const MAX_ROWS = 20;
 const MAX_CHARS = 6000;
+// The user cannot see hook output, so this line is their only sign that the mode is on.
+const STATUS = "Start your first message of a turn, and your final reply, with a line of its own that says where the run is, such as `poteto-mode: Feature, step 5 (verify)`. When no playbook fits, name what you follow instead.";
 
 // Git Bash, PowerShell, and Node all accept forward slashes, so the model can paste these paths into any of them.
 const slashes = (path) => path.replaceAll("\\", "/");
@@ -37,19 +39,21 @@ function begin(input) {
   }
   return `${MARK} ${trail}
 This run's decision trail. Add each row with:
-node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}" <phase> <decision> <why> <evidence> <result>`;
+node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}" <phase> <decision> <why> <evidence> <result>
+${STATUS}`;
 }
 
 function remind() {
-  return `poteto-mode is on. Before you act, name the playbook and step this message belongs to: the current one, or a fresh match for a new task. Take its steps in order, and log each one in the trail as you finish or skip it. Easy to miss: architect before code that crosses a function boundary, deslop before a commit, no-comments before a review.`;
+  return `poteto-mode is on. Before you act, decide which playbook and step this message belongs to: the current one, or a fresh match for a new task. ${STATUS} Take the playbook's steps in order, and log each one in the trail as you finish or skip it. Easy to miss: architect before code that crosses a function boundary, deslop before a commit, no-comments before a review.`;
 }
 
 function restore(input) {
   const trail = read(runFile(input));
   if (!trail) {
-    // A fork gets a new session id and cannot see its parent's, so the conversation itself has to say.
+    // A fork gets a new session id and cannot see its parent's, so the conversation itself has to say. After a
+    // compaction only the summary is left of it, and the summary words the trail its own way.
     if (input.source === "compact" || !existsSync(trailFolder(input))) return;
-    return `If this conversation has a line that starts with "${MARK}", poteto-mode was on. Call the Skill tool with ${SKILL} before your next step, name the old trail in the new trail's first row, and carry on from the old trail's last rows.`;
+    return `poteto-mode was on in this conversation if it has a line that starts with "${MARK}", a message that invokes /${SKILL}, or a summary that mentions either one or a trail in .s-tack/. If so, the mode is off until you call the Skill tool with ${SKILL}. Do that before your next step, even for a small question, name the old trail in the new trail's first row, and carry on from the old trail's last rows.`;
   }
   const steps = [
     input.source === "resume" && `Call the Skill tool with ${SKILL}, because its reminder on each message ended when the session closed.`,

@@ -40,7 +40,7 @@ The other skills are situational, and poteto-mode runs them as its steps need th
 
 Start a task with `/s-tack:poteto-mode`. It matches your request to one of 22 playbooks, copies the playbook's steps into the session's task list, and runs the other skills as the steps need them. Its replies lead with what changes for you and give each claim its evidence or a label.
 
-The mode stays on for the rest of the chat. poteto-mode reminds the agent of it on each message, and after a compaction or a resume s-tack's [hooks](./hooks/hooks.json) hand the agent its decision trail, so it can find the step it was on. The trail is a TSV in your project's `.s-tack/` folder, which git ignores. In a chat that never uses the mode, the hooks stay quiet, except for one line when you resume or fork it in a project that has that folder.
+The mode stays on for the rest of the chat, and each reply starts with a line that says where the run is, such as `poteto-mode: Feature, step 5 (verify)`. poteto-mode reminds the agent of it on each message, and after a compaction or a resume s-tack's [hooks](./hooks/hooks.json) hand the agent its decision trail, so it can find the step it was on. The trail is a TSV in your project's `.s-tack/` folder, which git ignores. In a chat that never uses the mode, the hooks stay quiet, except for one line when you resume or fork it in a project that has that folder.
 
 ```
 /s-tack:poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle.
