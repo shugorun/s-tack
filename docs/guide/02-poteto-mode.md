@@ -98,7 +98,9 @@ continue
 keep going until done
 ```
 
-Short works because the playbook holds the structure, and `/poteto-mode` stays in the conversation on every turn once you invoke it. Your words carry the intent, and the skill carries the rigor.
+Short works because the playbook holds the structure, and `/poteto-mode` stays on for every turn once you invoke it. Your words carry the intent, and the skill carries the rigor.
+
+The agent logs each step in a decision trail, a TSV in your project's `.s-tack/` folder, which git ignores. When a long chat is compacted, or you close it and come back, s-tack's hooks hand the agent that trail, and it carries on from the step it was on.
 
 ## Switch tasks with "new task"
 

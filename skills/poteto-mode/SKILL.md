@@ -1,9 +1,14 @@
 ---
 name: poteto-mode
-description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, or requests to work in this style.
-disable-model-invocation: true
+description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, requests to work in this style, or when an s-tack hook asks for it.
 icon: crown
 color: yellow
+hooks:
+  UserPromptSubmit:
+    - hooks:
+        - type: command
+          command: node
+          args: ["${CLAUDE_PLUGIN_ROOT}/hooks/mode.mjs", "remind"]
 ---
 
 # Poteto mode
@@ -17,7 +22,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether an `Agent` subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
+- Starting any agent, whether an `Agent` subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).
@@ -26,7 +31,7 @@ The remaining triggers live only here:
 - A number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md).
 - PR status → the [Babysit](playbooks/babysit.md) playbook. Landing a green stack → the [Shipping](playbooks/shipping.md) playbook.
 - Bot review comments → judge each on its merits.
-- Long or unattended work → [show-me-your-work](../show-me-your-work/SKILL.md).
+- Every run → log it in the trail that the `[s-tack trail]` line names, in the format of [show-me-your-work](../show-me-your-work/SKILL.md). The first row names the playbook you matched. Then add a row as you finish each step, as you skip one, with why, and as you settle a fork. After a compaction or a resume, the trail is how you find your step. Long or unattended work also gets that skill's audit and review.
 
 ## Principles
 
@@ -105,6 +110,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the session's task list first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to [figure-it-out](../figure-it-out/SKILL.md).
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the session's task list first, in order and ahead of any of your own. When the list is too short for them, group them by phase and expand the current phase. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to [figure-it-out](../figure-it-out/SKILL.md).
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.

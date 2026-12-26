@@ -16,6 +16,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # s-tack's users run its hooks on macOS and Windows, and the job below runs on Linux.
+  hooks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run the hook and trail tests
+        run: node --test hooks/mode.test.mjs skills/show-me-your-work/scripts/log.test.mjs
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 30

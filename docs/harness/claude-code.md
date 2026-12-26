@@ -62,10 +62,11 @@ s-tack's skills name Claude Code's tools and paths. Upstream pstack names Cursor
 | Cloud agents | A worktree. A step that needs the cloud agent itself, such as its dashboard or its machine, is skipped. |
 | Shipping's verifier, merging, and acting on a verdict | The `agent-verify` workflow, as the [Shipping playbook](../../skills/poteto-mode/playbooks/shipping.md) describes. |
 | A built-in PR tool | `gh pr create`, as the [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) describes. |
-| `/loop` | Claude Code's `loop` skill, which the agent starts itself. Its prompt names the playbook's path, because a wake does not reload a skill that sets `disable-model-invocation`. A wake on an event is a background command that exits on it, as the [Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) describes. |
+| `/loop` | Claude Code's `loop` skill, which the agent starts itself. Its prompt names the playbook's path, because a wake does not reload `/poteto-mode`. A wake on an event is a background command that exits on it, as the [Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) describes. |
 | `create-skill` | The `skill-creator` skill from `skill-creator@claude-plugins-official`, as the [Authoring a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md) describes. |
+| Custom Modes | poteto-mode's own reminder on each message, and the hooks in [`hooks/`](../../hooks/hooks.json), which bring the mode back after a compaction, a resume, or a fork. So poteto-mode does not set `disable-model-invocation`. |
 | Plan Mode | Claude Code's plan mode. |
 | Cursor's babysit skill | Leave the mention out. Claude Code's `/steward` and `/ship` start only when the user types them. |
 | `/deslop` from `cursor-team-kit` | s-tack's own [deslop](../../skills/deslop/SKILL.md), ported from `cursor-team-kit`. |
 
-Cursor features with no s-tack counterpart yet have their own issues: the control skills in #22, Custom Modes in #19, and Automations and Cursor Projects in #31.
+Cursor features with no s-tack counterpart yet have their own issues: the control skills in #22, and Automations and Cursor Projects in #31.
