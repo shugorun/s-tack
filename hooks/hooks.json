@@ -1,5 +1,5 @@
 {
-  "description": "Keeps poteto-mode on after a compaction, a resume, or a fork, and stops a push that passed over deslop or no-comments without logging it.",
+  "description": "Keeps poteto-mode on after a compaction, a resume, or a fork, and stops a push of code that deslop or no-comments has not covered.",
   "hooks": {
     "UserPromptExpansion": [
       {

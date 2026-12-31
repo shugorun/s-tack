@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: 24
       - name: Run the hook and trail tests
-        run: node --test hooks/mode.test.mjs skills/show-me-your-work/scripts/log.test.mjs
+        run: node --test hooks/mode.test.mjs hooks/push.test.mjs skills/show-me-your-work/scripts/log.test.mjs
 
   validate:
     runs-on: ubuntu-latest

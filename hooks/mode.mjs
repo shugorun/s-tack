@@ -3,29 +3,30 @@
 //   begin    poteto-mode was invoked: give the session a decision trail and say where it is
 //   remind   a message arrived while the mode is on (poteto-mode's own frontmatter runs this one)
 //   restore  the session was compacted, resumed, or forked: say how to pick the run back up
-//   push     a git command is about to run: stop a push whose branch has no trail row for a step in PUSH_STEPS
+//   push     a git command is about to run: stop a push of code that a step in STEPS has not covered
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pushes } from "./pushes.mjs";
+import { STEPS, ranges, unseen } from "./unseen.mjs";
 
 const SKILL = "s-tack:poteto-mode";
 const MARK = "[s-tack trail]";
-// The steps that runs passed over without a word. Skipping one is fine, as long as a row says so.
-const PUSH_STEPS = ["deslop", "no-comments"];
 const MAX_ROWS = 20;
 const MAX_CHARS = 6000;
+const MAX_FILES = 12;
 // The user cannot see hook output, so this line is their only sign that the mode is on.
 const STATUS = "Start your first message of a turn, and your final reply, with a line of its own that says where the run is, such as `poteto-mode: Feature, step 5 (verify)`. When no playbook fits, name what you follow instead.";
 
 // Git Bash, PowerShell, and Node all accept forward slashes, so the model can paste these paths into any of them.
 const slashes = (path) => path.replaceAll("\\", "/");
-const skills = slashes(resolve(dirname(fileURLToPath(import.meta.url)), "../skills"));
+const hooks = slashes(dirname(fileURLToPath(import.meta.url)));
+const skills = slashes(resolve(hooks, "../skills"));
 const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 const trailFolder = (input) => join(process.env.CLAUDE_PROJECT_DIR ?? input.cwd, ".s-tack");
-const logCommand = (trail) => `node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}"`;
+const recordCommand = (trail) => `node "${hooks}/record.mjs" "${trail}"`;
 // Holds the trail's path. Keyed by session, not project, because a session can move to a worktree mid-run.
 const runFile = (input) => join(process.env.CLAUDE_PLUGIN_DATA, "runs", input.session_id);
 
@@ -44,7 +45,9 @@ function begin(input) {
   }
   return `${MARK} ${trail}
 This run's decision trail. Add each row with:
-${logCommand(trail)} <phase> <decision> <why> <evidence> <result>
+node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}" <phase> <decision> <why> <evidence> <result>
+Before a push that sends code, record deslop and no-comments, run or skipped, after their edits:
+${recordCommand(trail)} <deslop|no-comments> "<repository folder>" "<what it changed, or why you skipped it>"
 ${STATUS}`;
 }
 
@@ -74,20 +77,39 @@ ${lastRows(trail)}`;
 function push(input) {
   const trail = read(runFile(input));
   if (!trail) return;
-  const rows = read(trail).split("\n").slice(1).map((row) => row.split("\t"));
-  const names = (text, word) => new RegExp(`(?<![\\w-])${RegExp.escape(word)}(?![\\w-])`).test(text);
-  const logged = (step, { branch, last }) =>
-    rows.some(([ts, phase = "", ...cells]) => Date.parse(ts) > last && names(phase, step) && (!branch || names(cells.join("\t"), branch)));
-  const gaps = pushes(input.tool_input.command, input.cwd)
-    .map((target) => ({ branch: target.branch || "this branch", steps: PUSH_STEPS.filter((step) => !logged(step, target)) }))
-    .filter(({ steps }) => steps.length);
+  const targets = pushes(input.tool_input.command, input.cwd);
+  if (targets.some(({ readable }) => !readable)) {
+    return "poteto-mode stopped this push, because it cannot tell which repository or branch it sends. Write the folder and the branch out in the command, without variables.";
+  }
+  const rows = read(trail).split("\n").map((row) => row.split("\t"));
+  const trees = (step) => rows.flatMap(([, phase, , , evidence]) => (phase === step ? (/^code ([0-9a-f]{40,64})$/.exec(evidence)?.[1] ?? []) : []));
+  const gaps = targets.flatMap((target) =>
+    Object.keys(STEPS)
+      .map((step) => ({ ...target, step, lines: unseen({ ...target, step, trees: trees(step) }) }))
+      .filter(({ lines }) => lines.size),
+  );
   if (!gaps.length) return;
-  const [{ branch, steps }] = gaps;
-  return `poteto-mode stopped this push. Since the last push, the trail has no row for:
-${gaps.map((gap) => `- ${gap.steps.join(" and ")} on ${gap.branch}`).join("\n")}
-Run each step on what you are about to push, per ${skills}/<step>/SKILL.md, or decide that this push does not need it. Then log it, and push again in a separate command:
-${logCommand(trail)} ${steps[0]} "<what it changed, or why you skipped it>" "<why>" "${branch}" "<result>"
-A row counts when its phase names the step and another cell names the branch. One row can name both steps, or several branches.`;
+  const record = ({ step, dir, source, branch }) =>
+    `${recordCommand(trail)} ${step} "${slashes(dir)}" "<what it changed, or why you skipped it>"${source ? ` ${source === "HEAD" ? branch : source}` : ""}`;
+  return `poteto-mode stopped this push. It sends lines that these steps have not covered:
+${gaps.map(({ step, branch, lines }) => `- ${step} on ${branch}: ${listed(lines)}`).join("\n")}
+Run each step on those lines, per ${skills}/<step>/SKILL.md, or decide that they do not need it. Commit what it changes, record the step, and push again in a separate command:
+${gaps.map(record).join("\n")}`;
+}
+
+// A hook that crashes lets the command through, and nobody would know that the check is gone.
+function pushOrSayWhy(input) {
+  try {
+    return push(input);
+  } catch (error) {
+    return `poteto-mode stopped this push, because its check failed. Tell the user, who can push from a terminal: ${String(error.stderr || error).slice(0, 500)}`;
+  }
+}
+
+function listed(lines) {
+  const files = [...lines].map(([path, numbers]) => `${path} ${ranges(numbers).slice(0, 120)}`);
+  const rest = files.length - MAX_FILES;
+  return [...files.slice(0, MAX_FILES), ...(rest > 0 ? [`and ${rest} more files`] : [])].join("; ");
 }
 
 function lastRows(trail) {
@@ -105,7 +127,7 @@ function lastRows(trail) {
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const command = process.argv[2];
-const text = { begin, remind, restore, push }[command](input);
+const text = { begin, remind, restore, push: pushOrSayWhy }[command](input);
 if (text) {
   const output = command === "push" ? { permissionDecision: "deny", permissionDecisionReason: text } : { additionalContext: text };
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: input.hook_event_name, ...output } }));

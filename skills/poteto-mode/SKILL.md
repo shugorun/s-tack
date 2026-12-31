@@ -26,12 +26,12 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).
-- Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md). Log each one, run or skipped, in a trail row with the step as its phase and the branch in its evidence, in a command before the one that pushes. A hook stops a push that has no such row since the branch's last push.
+- Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md). Record each one after its edits, run or skipped, with the `record.mjs` command that comes with the `[s-tack trail]` line, and push in a later command. A hook stops a push of code that deslop's records do not cover, or of comments that no-comments' records do not. A push with neither needs no record.
 - Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
 - A number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md).
 - PR status → the [Babysit](playbooks/babysit.md) playbook. Landing a green stack → the [Shipping](playbooks/shipping.md) playbook.
 - Bot review comments → judge each on its merits.
-- Every run → log it in the trail that the `[s-tack trail]` line names, in the format of [show-me-your-work](../show-me-your-work/SKILL.md). The first row names the playbook you matched. Then add a row as you finish each step, as you skip one, with why, and as you settle a fork. After a compaction or a resume, the trail is how you find your step. Long or unattended work also gets that skill's audit and review.
+- Every run → log it in the trail that the `[s-tack trail]` line names, in the format of [show-me-your-work](../show-me-your-work/SKILL.md). The first row names the playbook you matched. Then add a row as you finish each step, as you skip one, with why, and as you settle a fork. The user does not read the trail, so name the skipped steps, with why, in your final report too. After a compaction or a resume, the trail is how you find your step. Long or unattended work also gets that skill's audit and review.
 
 ## Principles
 
