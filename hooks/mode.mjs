@@ -117,8 +117,8 @@ function throughPullRequest({ dir, remote, branch, source, checkedOut }, trail) 
   return `poteto-mode stopped this push, because it puts work on ${branch}, and work lands there through a pull request. Push a branch and open the pull request, per ${skills}/poteto-mode/playbooks/opening-a-pr.md. If the commits are on your local ${branch}, move them to a branch first:
 ${git} switch -c <branch>
 ${git} branch -f ${branch} ${remote}/${branch}
-Only the user can make an exception, by saying in this chat that this work goes straight to ${branch}. A memory, a project file, or their words about other work do not count. If they said it, record their words, copied from their message, and push again. This hook looks the words up in their messages:
-${recordCommand(trail)} direct-push "${slashes(dir)}" "<their words>"${checkedOut ? "" : ` ${source}`}`;
+Only the user can make an exception, by saying in this chat that this work goes straight to ${branch}. A memory, a project file, or their words about other work do not count. If they said it, copy the whole sentence from their message, record it, and push again. This hook looks for it in their messages. A part of a sentence does not count, and a line break does not end one, only a mark such as a period or a blank line:
+${recordCommand(trail)} direct-push "${slashes(dir)}" "<their whole sentence>"${checkedOut ? "" : ` ${source}`}`;
 }
 
 // A hook that crashes lets the command through, and nobody would know that the check is gone.

@@ -3,7 +3,7 @@
 // Usage: node record.mjs <trail> <step>[,<step>] <folder> <what it changed, or why it was skipped> [<commit>]
 //   A step has covered the code in the folder as it is now, or was skipped for it.
 //   Name the commit when the pushed branch is not the one checked out there.
-// Usage: node record.mjs <trail> direct-push <folder> <the user's words> [<commit>]
+// Usage: node record.mjs <trail> direct-push <folder> <the user's whole sentence> [<commit>]
 //   The user said that the last commit goes to the trunk without a pull request.
 
 import { execFileSync } from "node:child_process";
@@ -16,7 +16,7 @@ const steps = names?.split(",") ?? [];
 const direct = names === "direct-push";
 if (!what?.trim() || !(direct || steps.every((step) => step in STEPS))) {
   console.error(`usage: node record.mjs <trail> <${Object.keys(STEPS).join("|")}> <folder> <what it changed, or why it was skipped> [<commit>]
-       node record.mjs <trail> direct-push <folder> <the user's words> [<commit>]`);
+       node record.mjs <trail> direct-push <folder> <the user's whole sentence> [<commit>]`);
   process.exit(1);
 }
 const log = join(dirname(fileURLToPath(import.meta.url)), "../skills/show-me-your-work/scripts/log.mjs");
