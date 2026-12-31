@@ -78,6 +78,8 @@ Comments need their own pass, and not from the agent that wrote them. An author 
 
 The division of labor is worth keeping straight. `/deslop` cleans slop out of the code, `/unslop` cleans it out of prose, and `/no-comments` hands the comments to a reviewer who didn't write them.
 
+A `/poteto-mode` run can skip `/deslop` or `/no-comments` when a push doesn't need it, but not silently. Before each `git push`, a hook looks in the decision trail for a row that says each one ran on the branch or why it was skipped, and stops the push when one is missing.
+
 **Pitfall:** cleanup is not optional polish. A diff with narrating comments and defensive dead weight reads as unfinished to reviewers, and the extra code is where the next bug hides. If the diff feels padded, say `deslop it` before you commit, not after review calls it out.
 
 Next: [Verify and ship](./06-verify-and-ship.md).

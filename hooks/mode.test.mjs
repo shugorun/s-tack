@@ -23,7 +23,9 @@ function project() {
     if (!result.stdout) return "";
     const output = JSON.parse(result.stdout).hookSpecificOutput;
     assert.equal(output.hookEventName, input.hook_event_name);
-    return output.additionalContext;
+    if (input.hook_event_name !== "PreToolUse") return output.additionalContext;
+    assert.equal(output.permissionDecision, "deny");
+    return output.permissionDecisionReason;
   };
   return { root, dir, run };
 }
@@ -114,4 +116,116 @@ test("a long trail is cut to its newest rows, under the hook output cap", () => 
   assert.match(context, /\trow 49\t/);
   assert.doesNotMatch(context, /\trow 20\t/);
   assert.ok(context.length < 10_000);
+});
+
+// A run in a clone on branch feat/x, with a remote to push to. at() sets the time that git records for a push or a fetch.
+function clone() {
+  const { root, dir, run } = project();
+  const git = (...args) => execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { stdio: "pipe" });
+  const at = (year, ...args) =>
+    spawnSync("git", ["-C", dir, ...args], { env: { ...process.env, GIT_COMMITTER_DATE: `${year}-01-01T00:00:00Z` } }).status;
+  execFileSync("git", ["init", "-q", "--bare", join(root, "remote.git")]);
+  execFileSync("git", ["init", "-q", "-b", "feat/x", dir]);
+  git("remote", "add", "origin", join(root, "remote.git"));
+  git("commit", "-q", "--allow-empty", "-m", "first");
+  const trail = trailIn(run("begin", typed));
+  const push = (command, input) =>
+    run("push", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, ...input });
+  const logStep = (phase, evidence) => addRow(trail, phase, "done", "asked by the playbook", evidence, "clean");
+  return { root, dir, git, at, trail, push, logStep };
+}
+
+test("a push is stopped until the trail has a row for each step, and the command it prints adds one", () => {
+  const { push, logStep } = clone();
+  const reason = push("git push");
+  assert.match(reason, /- deslop and no-comments on feat\/x/);
+  const [, helper, trail, phase, branch] = /^node "([^"]+)" "([^"]+)" (\S+) "[^"]+" "[^"]+" "([^"]+)"/m.exec(reason);
+  execFileSync(process.execPath, [helper, trail, phase, "skipped", "docs only", branch, "n/a"]);
+  assert.match(push("git push"), /- no-comments on feat\/x/);
+  logStep("no-comments", "branch feat/x");
+  assert.equal(push("git push"), "");
+});
+
+test("a row covers its branch up to the next push that lands", () => {
+  const { root, push, at, git, logStep } = clone();
+  logStep("deslop, no-comments", "feat/x");
+  git("remote", "set-url", "origin", "nowhere");
+  assert.notEqual(at(2099, "push", "-q", "origin", "feat/x"), 0);
+  assert.equal(push("git push"), "", "a failed push uses up no row");
+  git("remote", "set-url", "origin", "../remote.git");
+  assert.equal(at(2020, "push", "-q", "origin", "feat/x"), 0);
+  assert.equal(push("git push"), "", "the row is newer than the push");
+  const other = join(root, "other");
+  git("clone", "-q", "-b", "feat/x", join(root, "remote.git"), other);
+  git("-C", other, "commit", "-q", "--allow-empty", "-m", "theirs");
+  git("-C", other, "push", "-q");
+  assert.equal(at(2099, "pull", "-q", "--ff-only", "origin", "feat/x"), 0);
+  assert.equal(push("git push"), "", "someone else's push uses up no row");
+  git("commit", "-q", "--allow-empty", "-m", "ours");
+  assert.equal(at(2099, "push", "-q", "origin", "feat/x"), 0);
+  assert.match(push("git push"), /deslop and no-comments on feat\/x/);
+});
+
+test("a row counts only for the branches it names", () => {
+  const { push, logStep } = clone();
+  logStep("deslop, no-comments", "feat/x, feat/y");
+  assert.equal(push("git push origin feat/x feat/y"), "");
+  assert.match(push("git push origin feat/x-2"), /on feat\/x-2/);
+});
+
+test("a row that only mentions a step does not count", () => {
+  const { push, trail } = clone();
+  addRow(trail, "start", "Matched Feature, with deslop and no-comments before the push", "new flag", "feat/x", "open");
+  assert.match(push("git push"), /deslop and no-comments/);
+});
+
+test("the ways an agent writes a push all lead to the branch", () => {
+  const { root, dir, push } = clone();
+  const bash = dir.replaceAll("\\", "/").replace(/^([A-Z]):/i, (_, drive) => `/${drive.toLowerCase()}`);
+  const elsewhere = { cwd: root };
+  for (const [command, input] of [
+    ["git push -q 2>&1 | tail -1"],
+    ["git add -A && git commit -q -m 'a & b' && git push -u origin HEAD 2>/dev/null"],
+    ["git commit -q -F - <<'E' && git push origin HEAD\nfix it\n\nwhy\nE\ngit status -sb"],
+    ["git push --force-with-lease origin feat/x"],
+    ["git push origin main:refs/heads/feat/x"],
+    [`git -C "${dir}" --no-pager push`, elsewhere],
+    [`cd "${bash}" && git push`, elsewhere],
+    ["cd project\ngit fetch -q; git push", elsewhere],
+    ["(cd project && git push origin HEAD)", elsewhere],
+    [`Set-Location '${dir}'; git push`, { ...elsewhere, tool_name: "PowerShell" }],
+    ["git push", { agent_id: "a1" }],
+  ]) {
+    assert.match(push(command, input), /- deslop and no-comments on feat\/x$/m, command);
+  }
+});
+
+test("a folder or branch the hook cannot read takes a row for any branch", () => {
+  const { push, logStep } = clone();
+  for (const command of ['cd "$DIR" && git push', 'for b in a b; do git push origin "$b"; done']) assert.match(push(command), /this branch/);
+  logStep("deslop, no-comments", "feat/z");
+  for (const command of ['cd "$DIR" && git push', 'for b in a b; do git push origin "$b"; done']) assert.equal(push(command), "");
+});
+
+test("a command that sends no commits goes through", () => {
+  const { push } = clone();
+  for (const command of [
+    "git status",
+    "git stash push -q -- a.txt",
+    "git push origin --delete feat/x",
+    "git push origin :feat/x",
+    "git push --tags",
+    "git push origin refs/tags/v1",
+    "git push --dry-run",
+    'git commit -q -m "fix git push"',
+    "cat > notes.md <<'EOF'\ngit push\nEOF\ngit status",
+    "git commit -q -F - @'\ngit push\n'@",
+  ]) {
+    assert.equal(push(command), "", command);
+  }
+});
+
+test("a session that never used the mode can push", () => {
+  const { push } = clone();
+  assert.equal(push("git push", { session_id: "0c42fb3a-0000" }), "");
 });

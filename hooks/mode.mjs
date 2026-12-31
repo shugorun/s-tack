@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// Keeps poteto-mode on for a whole session. Reads a hook's JSON on stdin and prints context for the model.
+// Keeps poteto-mode on for a whole session. Reads a hook's JSON on stdin and prints what the model should hear.
 //   begin    poteto-mode was invoked: give the session a decision trail and say where it is
 //   remind   a message arrived while the mode is on (poteto-mode's own frontmatter runs this one)
 //   restore  the session was compacted, resumed, or forked: say how to pick the run back up
+//   push     a git command is about to run: stop a push whose branch has no trail row for a step in PUSH_STEPS
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pushes } from "./pushes.mjs";
 
 const SKILL = "s-tack:poteto-mode";
 const MARK = "[s-tack trail]";
+// The steps that runs passed over without a word. Skipping one is fine, as long as a row says so.
+const PUSH_STEPS = ["deslop", "no-comments"];
 const MAX_ROWS = 20;
 const MAX_CHARS = 6000;
 // The user cannot see hook output, so this line is their only sign that the mode is on.
@@ -21,6 +25,7 @@ const skills = slashes(resolve(dirname(fileURLToPath(import.meta.url)), "../skil
 const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 const trailFolder = (input) => join(process.env.CLAUDE_PROJECT_DIR ?? input.cwd, ".s-tack");
+const logCommand = (trail) => `node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}"`;
 // Holds the trail's path. Keyed by session, not project, because a session can move to a worktree mid-run.
 const runFile = (input) => join(process.env.CLAUDE_PLUGIN_DATA, "runs", input.session_id);
 
@@ -39,7 +44,7 @@ function begin(input) {
   }
   return `${MARK} ${trail}
 This run's decision trail. Add each row with:
-node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}" <phase> <decision> <why> <evidence> <result>
+${logCommand(trail)} <phase> <decision> <why> <evidence> <result>
 ${STATUS}`;
 }
 
@@ -66,6 +71,25 @@ ${MARK} ${trail}
 ${lastRows(trail)}`;
 }
 
+function push(input) {
+  const trail = read(runFile(input));
+  if (!trail) return;
+  const rows = read(trail).split("\n").slice(1).map((row) => row.split("\t"));
+  const names = (text, word) => new RegExp(`(?<![\\w-])${RegExp.escape(word)}(?![\\w-])`).test(text);
+  const logged = (step, { branch, last }) =>
+    rows.some(([ts, phase = "", ...cells]) => Date.parse(ts) > last && names(phase, step) && (!branch || names(cells.join("\t"), branch)));
+  const gaps = pushes(input.tool_input.command, input.cwd)
+    .map((target) => ({ branch: target.branch || "this branch", steps: PUSH_STEPS.filter((step) => !logged(step, target)) }))
+    .filter(({ steps }) => steps.length);
+  if (!gaps.length) return;
+  const [{ branch, steps }] = gaps;
+  return `poteto-mode stopped this push. Since the last push, the trail has no row for:
+${gaps.map((gap) => `- ${gap.steps.join(" and ")} on ${gap.branch}`).join("\n")}
+Run each step on what you are about to push, per ${skills}/<step>/SKILL.md, or decide that this push does not need it. Then log it, and push again in a separate command:
+${logCommand(trail)} ${steps[0]} "<what it changed, or why you skipped it>" "<why>" "${branch}" "<result>"
+A row counts when its phase names the step and another cell names the branch. One row can name both steps, or several branches.`;
+}
+
 function lastRows(trail) {
   const [header, ...rows] = read(trail).split("\n").filter(Boolean);
   if (!rows.length) return "It has no rows yet.";
@@ -80,7 +104,9 @@ function lastRows(trail) {
 }
 
 const input = JSON.parse(readFileSync(0, "utf8"));
-const context = { begin, remind, restore }[process.argv[2]](input);
-if (context) {
-  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } }));
+const command = process.argv[2];
+const text = { begin, remind, restore, push }[command](input);
+if (text) {
+  const output = command === "push" ? { permissionDecision: "deny", permissionDecisionReason: text } : { additionalContext: text };
+  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: input.hook_event_name, ...output } }));
 }

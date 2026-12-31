@@ -134,6 +134,7 @@ Principles are one-rule skills that `/poteto-mode` reads and cites in its replie
 | Symptom | Fix |
 |---|---|
 | The mode stopped applying | Replies no longer start with a `poteto-mode:` line. A new chat starts without the mode, and the hooks that keep it on need Node 24 or later on PATH. Type `/poteto-mode` again. |
+| A `git push` was stopped by poteto-mode | The decision trail has no row for `/deslop` or `/no-comments` on that branch since its last push. The agent runs the step or logs why it skipped it, then pushes again. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | The rule from `/setup-pstack` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |

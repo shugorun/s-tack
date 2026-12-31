@@ -1,5 +1,5 @@
 {
-  "description": "Keeps poteto-mode on after a compaction, a resume, or a fork.",
+  "description": "Keeps poteto-mode on after a compaction, a resume, or a fork, and stops a push that passed over deslop or no-comments without logging it.",
   "hooks": {
     "UserPromptExpansion": [
       {
@@ -11,6 +11,15 @@
       {
         "matcher": "Skill",
         "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/mode.mjs", "begin"] }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "if": "Bash(git *)", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/mode.mjs", "push"] },
+          { "type": "command", "if": "PowerShell(git *)", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/mode.mjs", "push"] }
+        ]
       }
     ],
     "SessionStart": [
