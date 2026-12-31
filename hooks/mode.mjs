@@ -98,7 +98,7 @@ function push(input) {
     `${recordCommand(trail)} ${step} "${slashes(dir)}" "<what it changed, or why you skipped it>"${checkedOut ? "" : ` ${source}`}`;
   return `poteto-mode stopped this push. It sends lines that these steps have not covered:
 ${gaps.map(({ step, branch, lines }) => `- ${step} on ${branch}: ${listed(lines)}`).join("\n")}
-Run each step on those lines, per ${skills}/<step>/SKILL.md, or decide that they do not need it. Commit what it changes and record the step. Then push again, in a command of its own:
+Run each step on those lines, per ${skills}/<step>/SKILL.md, or decide that they do not need it. Having no PR is not a reason to skip no-comments. Commit what it changes and record the step. Then push again, in a command of its own:
 ${gaps.map(record).join("\n")}`;
 }
 
