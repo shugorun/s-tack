@@ -103,27 +103,57 @@ test("lines that a merge brings in from the remote are not this push's", () => {
   assert.equal(push(), "");
 });
 
-test("a command that commits and then pushes is judged by the folder, and the record leaves the index alone", () => {
-  const { push, write, git, record } = clone();
-  write("a.mjs", CODE);
-  assert.equal(push(), "", "an uncommitted file is not in a plain push");
-  const command = "git add -A && git commit -q -F - <<'E' && git push origin HEAD\nadd a\nE";
-  assert.match(push(command), /- deslop on feat\/x: a\.mjs/);
-  assert.match(push(`git switch -c feat/z && ${command}`), /- deslop on feat\/z: a\.mjs/);
-  record(BOTH);
-  assert.equal(push(command), "");
-  assert.equal(git("status", "--porcelain"), "?? a.mjs\n");
+test("a command that changes the branch and then pushes is sent back to be split", () => {
+  const { push } = clone();
+  for (const command of [
+    "git add -A && git commit -q -F - <<'E' && git push origin HEAD\nadd a\nE",
+    "git add -A && git commit -q -m 'a & b' && git push -u origin HEAD 2>/dev/null",
+    "git pull --rebase && git push",
+    "git switch -c feat/z && git push -u origin feat/z",
+  ]) {
+    assert.match(push(command), /push in a command of its own/, command);
+  }
+  assert.equal(push("git fetch -q && git push"), "");
 });
 
-test("the first push of a new repository is judged as a whole", () => {
-  const { dir, push, record, write } = clone();
+test("a push is judged by its commits, not by other files in the folder", () => {
+  const { push, write, git } = clone();
+  write("scratch.mjs", CODE);
+  write("old.mjs", CODE);
+  assert.equal(push(), "");
+  assert.equal(git("status", "--porcelain"), " M old.mjs\n?? scratch.mjs\n");
+});
+
+test("a record made before the commit covers it and leaves the index alone", () => {
+  const { push, write, git, record } = clone();
+  write("a.mjs", CODE);
+  record(BOTH);
+  assert.equal(git("status", "--porcelain"), "?? a.mjs\n");
+  git("add", "a.mjs");
+  git("commit", "-q", "-m", "add a");
+  assert.equal(push(), "");
+});
+
+test("the first push of a new repository is judged as a whole, and can be recorded before its first commit", () => {
+  const { dir, push, record, git } = clone();
   rmSync(join(dir, ".git"), { recursive: true, force: true });
   execFileSync("git", ["init", "-q", "-b", "main", dir]);
-  write("a.mjs", CODE);
-  const command = "git add -A && git commit -qm first && git push -u origin main";
-  assert.match(push(command), /- deslop on main: old\.mjs 1; a\.mjs|- deslop on main: a\.mjs 1, 3; old\.mjs 1/);
-  record(BOTH);
-  assert.equal(push(command), "");
+  assert.match(record("deslop"), /Recorded deslop for old\.mjs/);
+  git("add", "-A");
+  git("commit", "-q", "-m", "first");
+  assert.match(push("git push -u origin main"), /- no-comments on main: old\.mjs 1$/m);
+  assert.doesNotMatch(push("git push -u origin main"), /- deslop/);
+});
+
+test("only the comment marks of the file's own language count", () => {
+  const { push, commit } = clone();
+  commit("a.c", "#include <stdio.h>\n");
+  commit("a.css", "a { color: #fff; }\n");
+  commit("a.py", "half = n // 2\n");
+  assert.doesNotMatch(push(), /- no-comments/);
+  commit("b.py", "x = 1  # one\n");
+  commit("ci.yml", "#日本語\non: push\n");
+  assert.match(push(), /- no-comments on feat\/x: b\.py 1; ci\.yml 1$/m);
 });
 
 test("a branch that is not checked out is recorded by its commit", () => {
@@ -133,10 +163,10 @@ test("a branch that is not checked out is recorded by its commit", () => {
   git("switch", "-q", "feat/x");
   assert.equal(push(), "");
   assert.match(push("git push origin feat/y"), /^node .* deslop .* feat\/y$/m);
-  assert.match(push("git checkout feat/y && git push"), /- deslop on feat\/y: a\.mjs/);
+  assert.match(push("git push --all origin"), /- deslop on feat\/y: a\.mjs/);
   record(BOTH, "feat/y");
   assert.equal(push("git push origin feat/y"), "");
-  assert.equal(push("git checkout feat/y && git push"), "");
+  assert.equal(push("git push --all origin"), "");
 });
 
 test("a row that was typed by hand does not count", () => {
@@ -153,7 +183,10 @@ test("the ways an agent writes a push all lead to the code", () => {
   const elsewhere = { cwd: root };
   for (const [command, input] of [
     ["git push -q 2>&1 | tail -1"],
-    ["git add -A && git commit -q -m 'a & b' && git push -u origin HEAD 2>/dev/null"],
+    ["git push -u origin HEAD 2>/dev/null"],
+    ["GIT_TRACE=0 git push"],
+    ["env GIT_SSH_COMMAND='ssh -v' git push"],
+    ['git -c http.extraHeader="X: y" push'],
     ["git push --force-with-lease origin feat/x"],
     ["git push -o ci.skip origin feat/x"],
     ["git push origin HEAD:refs/heads/feat/x"],

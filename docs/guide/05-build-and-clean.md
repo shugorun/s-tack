@@ -78,7 +78,7 @@ Comments need their own pass, and not from the agent that wrote them. An author 
 
 The division of labor is worth keeping straight. `/deslop` cleans slop out of the code, `/unslop` cleans it out of prose, and `/no-comments` hands the comments to a reviewer who didn't write them.
 
-A `/poteto-mode` run can decide to skip `/deslop` or `/no-comments`, but not silently. Before each `git push`, a hook looks at the lines it would send. New code needs a record that `/deslop` ran or why it was skipped, and new comments need the same for `/no-comments`. An edit after the record needs a new one for the lines it changes. A push of only prose or data goes straight through.
+A `/poteto-mode` run can decide to skip `/deslop` or `/no-comments`, but not silently. Before each `git push`, a hook looks at the lines it would send. New code needs a record that `/deslop` ran or why it was skipped, and new comments need the same for `/no-comments`. An edit after the record needs a new one for the lines it changes. A push of only prose or data, such as Markdown or JSON, goes straight through. Config such as YAML counts as code.
 
 **Pitfall:** cleanup is not optional polish. A diff with narrating comments and defensive dead weight reads as unfinished to reviewers, and the extra code is where the next bug hides. If the diff feels padded, say `deslop it` before you commit, not after review calls it out.
 

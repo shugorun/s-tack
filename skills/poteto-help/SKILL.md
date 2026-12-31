@@ -134,7 +134,7 @@ Principles are one-rule skills that `/poteto-mode` reads and cites in its replie
 | Symptom | Fix |
 |---|---|
 | The mode stopped applying | Replies no longer start with a `poteto-mode:` line. A new chat starts without the mode, and the hooks that keep it on need Node 24 or later on PATH. Type `/poteto-mode` again. |
-| A `git push` was stopped by poteto-mode | It sends new code or comments that no `/deslop` or `/no-comments` record in the decision trail covers. The message names the lines. The agent runs the step or records why it skipped it, then pushes again. When it says that the check itself failed, push from a terminal and [report it](https://github.com/shugorun/s-tack/issues). |
+| A `git push` was stopped by poteto-mode | It sends new code or comments that no `/deslop` or `/no-comments` record in the decision trail covers, or it commits and pushes in one command. The message says which. The agent runs the step or records why it skipped it, then pushes again. When it says that the check itself failed, push from a terminal and [report it](https://github.com/shugorun/s-tack/issues). |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | The rule from `/setup-pstack` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |

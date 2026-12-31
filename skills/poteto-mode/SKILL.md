@@ -26,7 +26,7 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → [architect](../architect/SKILL.md). Fan-out → [swarm](../swarm/SKILL.md). Bakeoff → [arena](../arena/SKILL.md). Contested design → [interrogate](../interrogate/SKILL.md).
 - Prose, your reply included → [unslop](../unslop/SKILL.md). Docs, PR descriptions, commit messages → [technical-writing](../technical-writing/SKILL.md).
-- Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md). Record each one after its edits, run or skipped, with the `record.mjs` command that comes with the `[s-tack trail]` line, and push in a later command. A hook stops a push of code that deslop's records do not cover, or of comments that no-comments' records do not. A push with neither needs no record.
+- Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md). Record each one after its edits, run or skipped, with the `record.mjs` command that comes with the `[s-tack trail]` line. Push in a command of its own, after the commit, because a hook reads the commits first. It stops a push of code that deslop's records do not cover, or of comments that no-comments' records do not. A push with neither needs no record.
 - Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
 - A number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md).
 - PR status → the [Babysit](playbooks/babysit.md) playbook. Landing a green stack → the [Shipping](playbooks/shipping.md) playbook.

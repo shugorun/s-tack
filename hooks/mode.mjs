@@ -27,6 +27,10 @@ const read = (path) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 const trailFolder = (input) => join(process.env.CLAUDE_PROJECT_DIR ?? input.cwd, ".s-tack");
 const recordCommand = (trail) => `node "${hooks}/record.mjs" "${trail}"`;
+const commands = (trail) => `Add each row with:
+node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}" <phase> <decision> <why> <evidence> <result>
+Push in a command of its own, after the commit. Before a push that sends code, record deslop and no-comments, run or skipped, after their edits:
+${recordCommand(trail)} <deslop|no-comments> "<repository folder>" "<what it changed, or why you skipped it>"`;
 // Holds the trail's path. Keyed by session, not project, because a session can move to a worktree mid-run.
 const runFile = (input) => join(process.env.CLAUDE_PLUGIN_DATA, "runs", input.session_id);
 
@@ -44,10 +48,7 @@ function begin(input) {
     writeFileSync(runFile(input), trail);
   }
   return `${MARK} ${trail}
-This run's decision trail. Add each row with:
-node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}" <phase> <decision> <why> <evidence> <result>
-Before a push that sends code, record deslop and no-comments, run or skipped, after their edits:
-${recordCommand(trail)} <deslop|no-comments> "<repository folder>" "<what it changed, or why you skipped it>"
+This run's decision trail. ${commands(trail)}
 ${STATUS}`;
 }
 
@@ -71,6 +72,7 @@ function restore(input) {
   return `poteto-mode is still on. Before your next step:
 ${steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
 ${MARK} ${trail}
+${commands(trail)}
 ${lastRows(trail)}`;
 }
 
@@ -78,7 +80,10 @@ function push(input) {
   const trail = read(runFile(input));
   if (!trail) return;
   const targets = pushes(input.tool_input.command, input.cwd);
-  if (targets.some(({ readable }) => !readable)) {
+  if (targets.some(({ settled }) => !settled)) {
+    return "poteto-mode stopped this command before any of it ran, because it checks the commits that a push sends, and this one changes them first. Run the part before the push, then push in a command of its own.";
+  }
+  if (targets.some(({ commit }) => !commit)) {
     return "poteto-mode stopped this push, because it cannot tell which repository or branch it sends. Write the folder and the branch out in the command, without variables.";
   }
   const rows = read(trail).split("\n").map((row) => row.split("\t"));
@@ -89,11 +94,11 @@ function push(input) {
       .filter(({ lines }) => lines.size),
   );
   if (!gaps.length) return;
-  const record = ({ step, dir, source, branch }) =>
-    `${recordCommand(trail)} ${step} "${slashes(dir)}" "<what it changed, or why you skipped it>"${source ? ` ${source === "HEAD" ? branch : source}` : ""}`;
+  const record = ({ step, dir, source, checkedOut }) =>
+    `${recordCommand(trail)} ${step} "${slashes(dir)}" "<what it changed, or why you skipped it>"${checkedOut ? "" : ` ${source}`}`;
   return `poteto-mode stopped this push. It sends lines that these steps have not covered:
 ${gaps.map(({ step, branch, lines }) => `- ${step} on ${branch}: ${listed(lines)}`).join("\n")}
-Run each step on those lines, per ${skills}/<step>/SKILL.md, or decide that they do not need it. Commit what it changes, record the step, and push again in a separate command:
+Run each step on those lines, per ${skills}/<step>/SKILL.md, or decide that they do not need it. Commit what it changes and record the step. Then push again, in a command of its own:
 ${gaps.map(record).join("\n")}`;
 }
 

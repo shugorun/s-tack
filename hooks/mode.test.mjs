@@ -42,6 +42,7 @@ test("compaction hands back the trail and its rows", () => {
   const context = run("restore", start("compact"));
   assert.equal(trailIn(context), trail);
   assert.match(context, /architect done/);
+  assert.match(context, /^node "[^"]+record\.mjs" /m);
   assert.doesNotMatch(context, /Call the Skill tool/);
 });
 

@@ -10,13 +10,16 @@ const PROSE_OR_DATA = /\.(mdx?|txt|rst|adoc|json|jsonl|csv|tsv|svg|lock|snap|map
 // Larger files are generated or data. Snapshots skip them too, so that git does not store a copy.
 const MAX_BYTES = 1_000_000;
 // Loose on purpose: a false match asks for a look at one more line, and a miss lets a comment through.
-const COMMENT = /(^|[^:])\/\/|\/\*|^\*|(^|\s|<)#|(^|\s)--\s|<!--|"""|'''/;
+const HASH_FILES = /\.(py|pyi|sh|bash|zsh|fish|rb|pl|r|jl|ya?ml|toml|cfg|conf|ini|env|tf|nix|exs?|mk|ps1|psm1)$|(^|\/)([A-Z]\w*file|\.[^/]+)$/i;
+const HASH = { comment: /(^|\s|<)#(?!!)|"""|'''/, tail: /(^|\s+)#.*$/ };
+const SLASH = { comment: /(^|[^:])\/\/|\/\*|^\*|(^|\s)--\s|<!--/, tail: /(^|\s+)(\/\/|\/\*).*$/ };
+const style = (path) => (HASH_FILES.test(path) ? HASH : SLASH);
 
 // What a step judges in a line. An empty result means that the line is not its concern.
 export const STEPS = {
   // Without the comment beside the code, because no-comments may delete it after deslop has run.
-  deslop: (line) => line.replace(/(^|\s+)(\/\/|\/\*|#\s).*$/, "").trim(),
-  "no-comments": (line) => (COMMENT.test(line.trim()) ? line.trim() : ""),
+  deslop: (line, path) => line.replace(style(path).tail, "").trim(),
+  "no-comments": (line, path) => (style(path).comment.test(line.trim()) ? line.trim() : ""),
 };
 
 export function git(dir, args, options) {
@@ -60,14 +63,14 @@ export function snapshot(dir) {
 export function unseen({ dir, commit, step, trees }) {
   const tree = commit ?? snapshot(dir);
   const outgoing = addedLines(dir, commit, tree);
-  const paths = [...outgoing.keys()];
+  const paths = [...outgoing.keys()].sort();
   const covered = trees.map((old) => readFiles(dir, old, paths));
   const judged = STEPS[step];
   const result = new Map();
   for (const [path, lines] of readFiles(dir, tree, paths)) {
-    const known = new Set(covered.flatMap((files) => (files.get(path) ?? []).map(judged)));
+    const known = new Set(covered.flatMap((files) => (files.get(path) ?? []).map((line) => judged(line, path))));
     const numbers = lines.flatMap((line, i) => {
-      const text = judged(line);
+      const text = judged(line, path);
       return outgoing.get(path).has(line) && /[\p{L}\p{N}]/u.test(text) && !known.has(text) ? [i + 1] : [];
     });
     if (numbers.length) result.set(path, numbers);
