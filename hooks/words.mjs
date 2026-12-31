@@ -6,15 +6,24 @@ import { readFileSync } from "node:fs";
 const USER = ["human", "sdk"];
 // Text that arrives inside a message without being the user's own.
 const FROM_ELSEWHERE = /<(pasted_content|system-reminder)\b[^>]*>[\s\S]*?<\/\1\b[^>]*>/g;
+// Claude Code wraps a slash command and its text in these.
+const COMMAND_TAG = /<\/?command-[\w-]+>/g;
 
-const flat = (text) => text.replace(/\s+/g, " ").trim();
+// Where a sentence can start and end. A line break alone is neither, because "do not" can stand on the line before.
+const START = String.raw`(?<=^\s*|[。．！？!?]\s*|\.\s+|\n\s*\n\s*)`;
+const END = String.raw`(?:(?<=[！？!?])|(?=[。．]|\.\s|\.?\s*$|\s*\n\s*\n))`;
 
+// The quote has to be whole sentences of one message, so that "push to main" cannot come from "do not push to main".
+// The trail keeps a quote on one line, so any white space in it can be a line break in the message.
 export function userSaid(quote, transcript) {
-  const words = flat(quote);
+  const words = quote.trim().replace(/[。．.]$/, "").split(/\s+/).filter(Boolean);
+  if (words.length === 0) return false;
+  const whole = new RegExp(START + words.map(RegExp.escape).join("\\s+") + END);
+  const holds = (text) => whole.test(text.replace(FROM_ELSEWHERE, " ").replace(COMMAND_TAG, "\n\n"));
   return readFileSync(transcript, "utf8")
     .split("\n")
     .filter((line) => line.includes('"type":"user"') || line.includes('"queued_command"'))
-    .some((line) => spoken(JSON.parse(line)).some((text) => flat(text.replace(FROM_ELSEWHERE, " ")).includes(words)));
+    .some((line) => spoken(JSON.parse(line)).some(holds));
 }
 
 function spoken(row) {
