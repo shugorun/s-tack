@@ -133,6 +133,8 @@ A counterexample in model terms convinces you. The PM or designer who owns the b
 
 The [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, writes a one-minute briefing as the body, and opens the PR ready. Stacked follow-ups beat a growing branch.
 
+In a `/poteto-mode` run, work reaches the default branch only through a PR, because the verdict, CI, and your own look all happen there. A hook stops a direct push. For work that doesn't need a PR, say so in the chat, such as `push this one straight to main`. The agent records your words for that commit, and the hook checks that you wrote them. The first push to an empty repository goes through.
+
 ## Drive the PR to merge-ready with Babysit
 
 An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit playbook](../../skills/poteto-mode/playbooks/babysit.md):

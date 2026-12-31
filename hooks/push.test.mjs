@@ -4,32 +4,8 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { addRow, project, trailIn, typed } from "./fixture.mjs";
+import { addRow, clone } from "./fixture.mjs";
 import { pushes } from "./pushes.mjs";
-
-const recorder = join(import.meta.dirname, "record.mjs");
-
-// A run in a clone on branch feat/x, whose first commit is pushed. write() leaves a file uncommitted.
-function clone() {
-  const { root, dir, run } = project();
-  const git = (...args) => execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { encoding: "utf8", stdio: "pipe" });
-  const write = (path, text) => writeFileSync(join(dir, path), text);
-  const commit = (path, text) => {
-    write(path, text);
-    git("add", path);
-    git("commit", "-q", "-m", `change ${path}`);
-  };
-  execFileSync("git", ["init", "-q", "--bare", join(root, "remote.git")]);
-  execFileSync("git", ["init", "-q", "-b", "feat/x", dir]);
-  git("remote", "add", "origin", join(root, "remote.git"));
-  commit("old.mjs", "export const old = 1; // as before\n");
-  git("push", "-q", "-u", "origin", "feat/x");
-  const trail = trailIn(run("begin", typed));
-  const push = (command = "git push", input) =>
-    run("push", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, ...input });
-  const record = (steps, ...rest) => execFileSync(process.execPath, [recorder, trail, steps, dir, "clean", ...rest], { encoding: "utf8" });
-  return { root, dir, git, write, commit, trail, push, record };
-}
 
 const BOTH = "deslop,no-comments";
 const CODE = "export const a = 1;\n// adds one\nexport const inc = (n) => n + 1;\n";
@@ -137,9 +113,11 @@ test("a record made before the commit covers it and leaves the index alone", () 
 });
 
 test("the first push of a new repository is judged as a whole, and can be recorded before its first commit", () => {
-  const { dir, push, record, git } = clone();
+  const { root, dir, push, record, git } = clone();
   rmSync(join(dir, ".git"), { recursive: true, force: true });
   execFileSync("git", ["init", "-q", "-b", "main", dir]);
+  execFileSync("git", ["init", "-q", "--bare", join(root, "new.git")]);
+  git("remote", "add", "origin", join(root, "new.git"));
   assert.match(record("deslop"), /Recorded deslop for old\.mjs/);
   git("add", "-A");
   git("commit", "-q", "-m", "first");
@@ -185,6 +163,8 @@ test("the ways an agent writes a push all lead to the code", () => {
   const elsewhere = { cwd: root };
   for (const [command, input] of [
     ["git push -q 2>&1 | tail -1"],
+    ["git push origin feat/x # then reset the counter"],
+    ["git fetch -q origin revert-x; git log --grep merge -1; git merge-base HEAD HEAD; git push"],
     ["git push -u origin HEAD 2>/dev/null"],
     ["GIT_TRACE=0 git push"],
     ["env GIT_SSH_COMMAND='ssh -v' git push"],

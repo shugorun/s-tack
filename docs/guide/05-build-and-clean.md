@@ -68,7 +68,7 @@ You'll develop your own shorthand. The skill reads intent fine from terse prompt
 
 ## Strip the comments with `/no-comments`
 
-Comments need their own pass, and not from the agent that wrote them. An author defends its comments the way you'd defend yours. So before review, hand them to fresh eyes. A change that you push without a PR needs this even more, because nobody reads it later:
+Comments need their own pass, and not from the agent that wrote them. An author defends its comments the way you'd defend yours. So before review, hand them to fresh eyes. A change that you let go straight to the default branch needs this even more, because nobody reads it later:
 
 ```text
 /no-comments the diff

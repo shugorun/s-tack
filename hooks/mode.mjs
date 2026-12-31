@@ -3,13 +3,14 @@
 //   begin    poteto-mode was invoked: give the session a decision trail and say where it is
 //   remind   a message arrived while the mode is on (poteto-mode's own frontmatter runs this one)
 //   restore  the session was compacted, resumed, or forked: say how to pick the run back up
-//   push     a git command is about to run: stop a push of code that a step in STEPS has not covered
+//   push     a git command is about to run: stop a push to the trunk, and a push of code that a step in STEPS has not covered
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pushes } from "./pushes.mjs";
 import { STEPS, ranges, unseen } from "./unseen.mjs";
+import { userSaid } from "./words.mjs";
 
 const SKILL = "s-tack:poteto-mode";
 const MARK = "[s-tack trail]";
@@ -29,7 +30,7 @@ const trailFolder = (input) => join(process.env.CLAUDE_PROJECT_DIR ?? input.cwd,
 const recordCommand = (trail) => `node "${hooks}/record.mjs" "${trail}"`;
 const commands = (trail) => `Add each row with:
 node "${skills}/show-me-your-work/scripts/log.mjs" "${trail}" <phase> <decision> <why> <evidence> <result>
-Push in a command of its own, after the commit. Before a push that sends code, record deslop and no-comments, run or skipped, after their edits:
+Push to a branch, in a command of its own, after the commit. Before a push that sends code, record deslop and no-comments, run or skipped, after their edits:
 ${recordCommand(trail)} <deslop|no-comments> "<repository folder>" "<what it changed, or why you skipped it>"`;
 // Holds the trail's path. Keyed by session, not project, because a session can move to a worktree mid-run.
 const runFile = (input) => join(process.env.CLAUDE_PLUGIN_DATA, "runs", input.session_id);
@@ -87,6 +88,8 @@ function push(input) {
     return "poteto-mode stopped this push, because it cannot tell which repository or branch it sends. Write the folder and the branch out in the command, without variables or $(…).";
   }
   const rows = read(trail).split("\n").map((row) => row.split("\t"));
+  const landing = targets.find((target) => target.lands && !allowed(target, rows, input.transcript_path));
+  if (landing) return throughPullRequest(landing, trail);
   const trees = (step) => rows.flatMap(([, phase, , , evidence]) => (phase === step ? (/^code ([0-9a-f]{40,64})$/.exec(evidence)?.[1] ?? []) : []));
   const gaps = targets.flatMap((target) =>
     Object.keys(STEPS)
@@ -100,6 +103,20 @@ function push(input) {
 ${gaps.map(({ step, branch, lines }) => `- ${step} on ${branch}: ${listed(lines)}`).join("\n")}
 Run each step on those lines, per ${skills}/<step>/SKILL.md, or decide that they do not need it. Having no PR is not a reason to skip no-comments. Commit what it changes and record the step. Then push again, in a command of its own:
 ${gaps.map(record).join("\n")}`;
+}
+
+// The user's own words, recorded for this very commit, let it go straight to the trunk.
+function allowed({ commit }, rows, transcript) {
+  return rows.some(([, phase, words, , evidence]) => phase === "direct-push" && evidence === `commit ${commit}` && userSaid(words, transcript));
+}
+
+function throughPullRequest({ dir, remote, branch, source, checkedOut }, trail) {
+  const git = `git -C "${slashes(dir)}"`;
+  return `poteto-mode stopped this push, because it puts work on ${branch}, and work lands there through a pull request. Push a branch and open the pull request, per ${skills}/poteto-mode/playbooks/opening-a-pr.md. If the commits are on your local ${branch}, move them to a branch first:
+${git} switch -c <branch>
+${git} branch -f ${branch} ${remote}/${branch}
+Only the user can make an exception, by saying in this chat that this work goes straight to ${branch}. A memory, a project file, or their words about other work do not count. If they said it, record their words, copied from their message, and push again. This hook looks the words up in their messages:
+${recordCommand(trail)} direct-push "${slashes(dir)}" "<their words>"${checkedOut ? "" : ` ${source}`}`;
 }
 
 // A hook that crashes lets the command through, and nobody would know that the check is gone.
