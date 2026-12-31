@@ -39,7 +39,7 @@ check "executable bits on #! files" .git \
     [ "$mode" = 100755 ] || [ "$(head -c 2 "$file")" != "#!" ] || { echo "not executable: $file"; status=1; }
   done; exit $status; }'
 check "hook and trail tests" hooks/hooks.json \
-  node --test hooks/mode.test.mjs skills/show-me-your-work/scripts/log.test.mjs
+  node --test hooks/mode.test.mjs hooks/push.test.mjs skills/show-me-your-work/scripts/log.test.mjs
 check "watch-pr tests and typecheck" skills/poteto-mode/scripts/package.json \
   bash -c 'cd skills/poteto-mode/scripts && bun install --frozen-lockfile && bun test watch-pr && bun run typecheck'
 check "statechart tests" skills/statechart/scripts/package.json \

@@ -1,38 +1,12 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { addRow, project, trailIn, typed } from "./fixture.mjs";
 
-const script = join(import.meta.dirname, "mode.mjs");
-const log = join(import.meta.dirname, "../skills/show-me-your-work/scripts/log.mjs");
-const session = "2aa74077-50ca-4990-9341-e13e82378304";
-
-function project() {
-  const root = mkdtempSync(join(tmpdir(), "s-tack mode "));
-  const dir = join(root, "project");
-  mkdirSync(dir);
-  const run = (command, input, projectDir = dir) => {
-    const result = spawnSync(process.execPath, [script, command], {
-      input: JSON.stringify({ session_id: session, cwd: projectDir, ...input }),
-      encoding: "utf8",
-      env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir, CLAUDE_PLUGIN_DATA: join(root, "data") },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    if (!result.stdout) return "";
-    const output = JSON.parse(result.stdout).hookSpecificOutput;
-    assert.equal(output.hookEventName, input.hook_event_name);
-    return output.additionalContext;
-  };
-  return { root, dir, run };
-}
-
-const typed = { hook_event_name: "UserPromptExpansion", command_name: "s-tack:poteto-mode" };
 const called = { hook_event_name: "PostToolUse", tool_name: "Skill", tool_input: { skill: "s-tack:poteto-mode" } };
 const start = (source) => ({ hook_event_name: "SessionStart", source });
-const trailIn = (context) => /^\[s-tack trail\] (.+)$/m.exec(context)[1];
-const addRow = (trail, ...cells) => execFileSync(process.execPath, [log, trail, ...cells]);
 
 test("typing the command and the model calling the skill name the same trail", () => {
   const { run } = project();
@@ -68,6 +42,7 @@ test("compaction hands back the trail and its rows", () => {
   const context = run("restore", start("compact"));
   assert.equal(trailIn(context), trail);
   assert.match(context, /architect done/);
+  assert.match(context, /^node "[^"]+record\.mjs" /m);
   assert.doesNotMatch(context, /Call the Skill tool/);
 });
 
