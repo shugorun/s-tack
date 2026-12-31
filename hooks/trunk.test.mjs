@@ -122,10 +122,10 @@ test("the user's words do not stand in for deslop and no-comments", () => {
 
 test("a quote is one or more whole sentences of a message", () => {
   const { say, transcript } = cloneWithTrunk();
-  const text = "Is v1.2 in main.mjs? Fix it first. Do not\npush straight to main, open a PR.\n\nThen go home\n\nThanks";
+  const text = "Is v1.2 in main.mjs? Fix it first. Do not\npush straight to main, open a PR.\n\nThen go home\n\nThanks! Never force it, i.e. push over main.";
   say(message(text));
-  const whole = ["Fix it first", "Fix it first.", "Then go home", "Is v1.2 in main.mjs?", "Is v1.2 in main.mjs? Fix it first.", text, text.replaceAll("\n", " ")];
-  const part = ["push straight to main", "push straight to main, open a PR.", "Do not", "Is v1.2 in main.mjs", "Is v1", "2 in main.mjs?", "o", ".", "", "Fix it first. Push it"];
+  const whole = ["Fix it first", "Fix it first.", "Then go home", "Thanks", "Thanks!", "Is v1.2 in main.mjs?", "Is v1.2 in main.mjs? Fix it first.", text, text.replaceAll("\n", " ")];
+  const part = ["push straight to main", "push straight to main, open a PR.", "Do not", "Is v1.2 in main.mjs", "Is v1", "2 in main.mjs?", "push over main", "Never force it, i.e.", "o", ".", "", "Fix it first. Push it"];
   for (const quote of whole) assert.equal(userSaid(quote, transcript), true, quote);
   for (const quote of part) assert.equal(userSaid(quote, transcript), false, quote);
 });

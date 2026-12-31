@@ -10,13 +10,15 @@ const FROM_ELSEWHERE = /<(pasted_content|system-reminder)\b[^>]*>[\s\S]*?<\/\1\b
 const COMMAND_TAG = /<\/?command-[\w-]+>/g;
 
 // Where a sentence can start and end. A line break alone is neither, because "do not" can stand on the line before.
-const START = String.raw`(?<=^\s*|[。．！？!?]\s*|\.\s+|\n\s*\n\s*)`;
-const END = String.raw`(?:(?<=[！？!?])|(?=[。．]|\.\s|\.?\s*$|\s*\n\s*\n))`;
+const PERIOD = String.raw`(?<!\b(?:e\.g|i\.e|vs))\.`;
+const START = String.raw`(?<=^\s*|[。．！？!?]\s*|${PERIOD}\s+|\n\s*\n\s*)`;
+const END = String.raw`(?:(?<=[？?])|(?=[。．！!]|${PERIOD}\s|\.?\s*$|\s*\n\s*\n))`;
 
 // The quote has to be whole sentences of one message, so that "push to main" cannot come from "do not push to main".
 // The trail keeps a quote on one line, so any white space in it can be a line break in the message.
 export function userSaid(quote, transcript) {
-  const words = quote.trim().replace(/[。．.]$/, "").split(/\s+/).filter(Boolean);
+  // A quote may leave out the mark at its end, but not a question mark, which changes what the user said.
+  const words = quote.trim().replace(/[。．.！!]$/, "").split(/\s+/).filter(Boolean);
   if (words.length === 0) return false;
   const whole = new RegExp(START + words.map(RegExp.escape).join("\\s+") + END);
   const holds = (text) => whole.test(text.replace(FROM_ELSEWHERE, " ").replace(COMMAND_TAG, "\n\n"));
