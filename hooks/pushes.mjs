@@ -9,7 +9,8 @@ const WORD = String.raw`(?:"[^"]*"|'[^']*'|[^\s;&|()"'])+`;
 const PREFIX = String.raw`(?:(?:!|command|env|exec|nice|nohup|time|timeout)(?:\s+(?:-\S+|\d\S*))*|\w+=(?:${WORD})?)\s+`;
 const START = String.raw`(?:^|[\n;&|({]|\b(?:if|elif|while|until|do|then|else)\b)\s*(?:${PREFIX})*`;
 const CD = new RegExp(`${START}(?:cd|pushd|Set-Location)\\s+(${WORD})`, "g");
-const GIT = String.raw`git(?:\.exe)?((?:\s+(?:-[Cc]\s+${WORD}|--[\w-]+(?:=\S+)?))*)\s+`;
+// git and the options before its subcommand: git -P -C "a b" --no-pager
+const GIT = String.raw`git(?:\.exe)?["']?((?:\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env|attr-source))\s+(?!-)${WORD}|-${WORD}))*)\s+`;
 const PUSH = new RegExp(`${START}${GIT}push\\b([^\\n;&|]*)`, "g");
 const MOVES_BRANCH = new RegExp(`\\b${GIT}(?:commit|merge|pull|rebase|cherry-pick|revert|am|reset|switch|checkout)(?![\\w-])`);
 // DIR="C:/x"; git -C "$DIR" push
@@ -26,8 +27,9 @@ const MESSAGE = /(\s(?:-[a-z]*m|--message|--title|--body)[ =]?)(?:"(?:\\[\s\S]|[
 const unquote = (word) => word.replace(/"([^"]*)"|'([^']*)'/g, "$1$2");
 
 // Each result has the folder, the source ref and its commit, and the remote and branch it goes to. The commit is empty
-// when the folder or the ref is a variable or does not exist. settled is false when the same command first changes what
-// the branch holds, because the hook runs before all of it. lands is true when the push puts work on the trunk.
+// when the folder or the ref is a variable or does not exist, or when --git-dir names the repository. settled is false
+// when the same command first changes what the branch holds, because the hook runs before all of it. lands is true when
+// the push puts work on the trunk.
 export function pushes(command, cwd) {
   const text = expand(command.replace(BASH_BLOCK, "$3").replace(POWERSHELL_BLOCK, "").replace(LINE_BREAK, " ").replace(MESSAGE, "$1_"));
   return [...text.matchAll(PUSH)].flatMap((match) => {
@@ -40,7 +42,7 @@ export function pushes(command, cwd) {
     const { remote = usualRemote, pairs } = refs(args, dir, usualBranch);
     return pairs.map(([source, target = source]) => {
       const branch = target === "HEAD" ? current : target.replace(/^refs\/heads\//, "");
-      const commit = tryGit(dir, "rev-parse", "-q", "--verify", `${source}^{commit}`);
+      const commit = options.includes("--git-dir") ? "" : tryGit(dir, "rev-parse", "-q", "--verify", `${source}^{commit}`);
       return {
         dir,
         source,

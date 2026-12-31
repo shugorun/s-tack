@@ -86,6 +86,8 @@ test("a command that changes the branch and then pushes is sent back to be split
   for (const command of [
     "git add -A && git commit -q -F - <<'E' && git push origin HEAD\nadd a\nE",
     "git add -A && git commit -q -m 'a & b' && git push -u origin HEAD 2>/dev/null",
+    'git -P -c user.name="a b" commit -qam x && git push',
+    'git --work-tree "a b" commit -qam x && git push',
     "git pull --rebase && git push",
     "git switch -c feat/z && git push -u origin feat/z",
   ]) {
@@ -171,6 +173,7 @@ test("the ways an agent writes a push all lead to the code", () => {
     ['git -c http.extraHeader="X: y" push'],
     ["git push --force-with-lease origin feat/x"],
     ["git push -o ci.skip origin feat/x"],
+    ["git -P push"],
     ["timeout 20 git push"],
     ["timeout --signal=KILL 20s git push"],
     ["command git push"],
@@ -199,7 +202,7 @@ test("a folder under ~ is the one in the home folder", () => {
 
 test("a folder or branch in a variable is sent back to be written out", () => {
   const { push } = clone();
-  for (const command of ['cd "$DIR" && git push', 'for b in a b; do git push origin "$b"; done', "git push origin $(git branch --show-current)"]) {
+  for (const command of ['cd "$DIR" && git push', 'for b in a b; do git push origin "$b"; done', "git push origin $(git branch --show-current)", "git --git-dir=../other/.git push"]) {
     assert.match(push(command), /Write the folder and the branch out/, command);
   }
 });

@@ -12,7 +12,7 @@ const STOPPED = /puts work on main, and work lands there through a pull request/
 function cloneWithTrunk() {
   const project = clone();
   const { root, git, commit } = project;
-  execFileSync("git", ["-C", join(root, "remote.git"), "symbolic-ref", "HEAD", "refs/heads/main"]);
+  execFileSync("git", ["--git-dir", join(root, "remote.git"), "symbolic-ref", "HEAD", "refs/heads/main"]);
   git("push", "-q", "origin", "feat/x:main");
   git("fetch", "-q");
   git("remote", "set-head", "origin", "main");
@@ -102,8 +102,9 @@ test("the user's words let one commit go straight to the trunk", () => {
   assert.match(push("git push origin HEAD:main"), STOPPED, "a later commit");
   git("branch", "-q", "-f", "main", "feat/x");
   git("switch", "-q", "-c", "feat/y", "origin/main");
+  say(message("- main に直接 push していいよ"));
   const [, source] = /"<their words>" (\S+)$/m.exec(push("git push origin main"));
-  execFileSync(process.execPath, [recorder, log, "direct-push", folder, "main に直接 push していいよ", source]);
+  execFileSync(process.execPath, [recorder, log, "direct-push", folder, "- main に直接 push していいよ", source]);
   assert.equal(push("git push origin main"), "", "a branch that is not checked out");
 });
 

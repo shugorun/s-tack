@@ -107,7 +107,9 @@ ${gaps.map(record).join("\n")}`;
 
 // The user's own words, recorded for this very commit, let it go straight to the trunk.
 function allowed({ commit }, rows, transcript) {
-  return rows.some(([, phase, words, , evidence]) => phase === "direct-push" && evidence === `commit ${commit}` && userSaid(words, transcript));
+  // log.mjs puts a quote mark before a cell that a spreadsheet would run as a formula, such as one that starts with "-".
+  const typed = (cell) => cell.replace(/^'(?=[=+\-@])/, "");
+  return rows.some(([, phase, words, , evidence]) => phase === "direct-push" && evidence === `commit ${commit}` && userSaid(typed(words), transcript));
 }
 
 function throughPullRequest({ dir, remote, branch, source, checkedOut }, trail) {
