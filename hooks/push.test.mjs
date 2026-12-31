@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { addRow, project, trailIn, typed } from "./fixture.mjs";
+import { pushes } from "./pushes.mjs";
 
 const recorder = join(import.meta.dirname, "record.mjs");
 
@@ -169,7 +171,7 @@ test("a branch that is not checked out is recorded by its commit", () => {
   assert.equal(push("git push --all origin"), "");
 });
 
-test("a row that was typed by hand does not count", () => {
+test("a row that does not name the code it covers does not count", () => {
   const { push, commit, trail } = clone();
   commit("a.mjs", CODE);
   addRow(trail, BOTH, "done", "asked by the playbook", "feat/x", "clean");
@@ -189,6 +191,14 @@ test("the ways an agent writes a push all lead to the code", () => {
     ['git -c http.extraHeader="X: y" push'],
     ["git push --force-with-lease origin feat/x"],
     ["git push -o ci.skip origin feat/x"],
+    ["timeout 20 git push"],
+    ["timeout --signal=KILL 20s git push"],
+    ["command git push"],
+    ["time git push"],
+    ["if ! git push; then echo failed; fi"],
+    ["git \\\n  push origin feat/x"],
+    ["git `\n  push origin feat/x", { tool_name: "PowerShell" }],
+    ["git.exe push", { tool_name: "PowerShell" }],
     ["git push origin HEAD:refs/heads/feat/x"],
     [`git -C "${dir}" --no-pager push`, elsewhere],
     [`cd "${bash}" && git push`, elsewhere],
@@ -203,9 +213,13 @@ test("the ways an agent writes a push all lead to the code", () => {
   }
 });
 
+test("a folder under ~ is the one in the home folder", () => {
+  assert.equal(pushes("cd ~/no-such-project && git push", import.meta.dirname)[0].dir, join(homedir(), "no-such-project"));
+});
+
 test("a folder or branch in a variable is sent back to be written out", () => {
   const { push } = clone();
-  for (const command of ['cd "$DIR" && git push', 'for b in a b; do git push origin "$b"; done']) {
+  for (const command of ['cd "$DIR" && git push', 'for b in a b; do git push origin "$b"; done', "git push origin $(git branch --show-current)"]) {
     assert.match(push(command), /Write the folder and the branch out/, command);
   }
 });

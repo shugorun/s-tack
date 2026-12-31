@@ -84,7 +84,7 @@ function push(input) {
     return "poteto-mode stopped this command before any of it ran, because it checks the commits that a push sends, and this one changes them first. Run the part before the push, then push in a command of its own.";
   }
   if (targets.some(({ commit }) => !commit)) {
-    return "poteto-mode stopped this push, because it cannot tell which repository or branch it sends. Write the folder and the branch out in the command, without variables.";
+    return "poteto-mode stopped this push, because it cannot tell which repository or branch it sends. Write the folder and the branch out in the command, without variables or $(…).";
   }
   const rows = read(trail).split("\n").map((row) => row.split("\t"));
   const trees = (step) => rows.flatMap(([, phase, , , evidence]) => (phase === step ? (/^code ([0-9a-f]{40,64})$/.exec(evidence)?.[1] ?? []) : []));
